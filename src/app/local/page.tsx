@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import {
   HelpCircle,
   LogOut,
@@ -38,6 +39,7 @@ declare global {
 
 export default function LocalGamePage() {
   const [hydrated, setHydrated] = useState(false);
+  const [showCover, setShowCover] = useState(true);
   const [newPlayerName, setNewPlayerName] = useState('');
   const [lobbyTab, setLobbyTab] = useState<'players' | 'rules'>('players');
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -94,12 +96,16 @@ export default function LocalGamePage() {
         setRulesOpen(false);
         return;
       }
+      if (showCover) {
+        setPauseOpen((prev) => !prev);
+        return;
+      }
       setPauseOpen((prev) => !prev);
     };
 
     window.addEventListener('imposter:native-back', handleNativeBack);
     return () => window.removeEventListener('imposter:native-back', handleNativeBack);
-  }, [customModalOpen, rulesOpen]);
+  }, [customModalOpen, rulesOpen, showCover]);
 
   if (!hydrated) {
     return (
@@ -130,9 +136,99 @@ export default function LocalGamePage() {
       window.AndroidGame.exitApp();
     } else {
       setPauseOpen(false);
+      setShowCover(true);
       backToLobby();
     }
   };
+
+  if (showCover) {
+    return (
+      <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-3xl bg-[#0F051E] p-5">
+        {/* Top utility controls */}
+        <div className="flex w-full shrink-0 items-center justify-between">
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-slate-200"
+          >
+            {isMuted ? (
+              <VolumeX className="h-5 w-5 text-slate-400" />
+            ) : (
+              <Volume2 className="h-5 w-5 text-emerald-400" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setRulesOpen(true)}
+            className="flex h-11 items-center gap-1.5 rounded-2xl border border-white/15 bg-white/5 px-3.5 text-xs font-bold text-white"
+          >
+            <HelpCircle className="h-4 w-4 text-purple-300" />
+            <span>Rules</span>
+          </button>
+        </div>
+
+        {/* Cover Artwork */}
+        <div className="flex min-h-0 flex-1 items-center justify-center py-2">
+          <div className="relative aspect-square w-full max-w-[330px] overflow-hidden rounded-3xl border border-purple-400/35 shadow-[0_0_50px_-10px_rgba(168,85,247,0.55)]">
+            <Image
+              src="/cover.jpg"
+              alt="Imposter"
+              width={1024}
+              height={1024}
+              priority
+              draggable={false}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        </div>
+
+        {/* Play CTA */}
+        <div className="w-full max-w-xs shrink-0 space-y-2.5 pb-1">
+          <button
+            type="button"
+            onClick={() => {
+              playSound('flip');
+              setShowCover(false);
+            }}
+            className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-cyan-400 px-6 text-lg font-black tracking-wide text-slate-950 shadow-[0_0_32px_-6px_rgba(192,132,252,0.65)] transition active:scale-[0.98]"
+          >
+            <Play className="h-5 w-5 fill-current" />
+            <span>{phase !== 'LOBBY' ? 'RESUME GAME' : 'TAP TO PLAY'}</span>
+          </button>
+        </div>
+
+        {pauseOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+            <div className="glass-card w-full max-w-xs space-y-3 rounded-3xl p-5 text-center shadow-2xl">
+              <h2 className="text-xl font-black text-white">Exit Game?</h2>
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPauseOpen(false)}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-sm font-bold text-slate-950"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  Stay
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExitApp}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/15 text-sm font-bold text-rose-300"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Exit App
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <RulesDrawer isOpen={rulesOpen} onClose={() => setRulesOpen(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full w-full flex-col justify-between gap-2.5 overflow-hidden">
@@ -652,6 +748,17 @@ export default function LocalGamePage() {
                   Reset All Scores
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPauseOpen(false);
+                  setShowCover(true);
+                }}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 text-sm font-bold text-purple-200"
+              >
+                Title Cover
+              </button>
 
               <button
                 type="button"
