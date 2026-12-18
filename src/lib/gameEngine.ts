@@ -5,7 +5,7 @@ import type {
   VoteTallyResult,
   WordPair,
 } from '@/types/game';
-import { WORD_BANK } from '@/data/wordBank';
+import { WORD_BANK, WORD_CATEGORIES } from '@/data/wordBank';
 
 export const AVATAR_COLORS: string[] = [
   '#10b981', // emerald
@@ -27,11 +27,31 @@ export const DEFAULT_SETTINGS: RoomSettings = {
   undercoverMode: false,
   roundDurationSec: 90,
   category: 'ALL',
+  selectedCategories: [...WORD_CATEGORIES],
   clueInputMode: 'SPOKEN',
   localVoteMode: 'SECRET_PASS',
 };
 
 export const DURATION_OPTIONS = [30, 60, 90, 120, 180] as const;
+
+const VALID_CATEGORY_SET = new Set<string>([...WORD_CATEGORIES, 'CUSTOM']);
+
+export function normalizeSelectedCategories(
+  selectedCategories?: string[],
+  fallbackCategory?: string
+): string[] {
+  const raw =
+    selectedCategories && selectedCategories.length > 0
+      ? selectedCategories
+      : fallbackCategory === 'CUSTOM'
+        ? ['CUSTOM']
+        : fallbackCategory && fallbackCategory !== 'ALL'
+          ? [fallbackCategory]
+          : [...WORD_CATEGORIES];
+
+  const unique = Array.from(new Set(raw.filter((cat) => VALID_CATEGORY_SET.has(cat))));
+  return unique.length > 0 ? unique : [...WORD_CATEGORIES];
+}
 
 export function getMaxImposters(playerCount: number): number {
   if (playerCount >= 8) return 3;
@@ -47,11 +67,21 @@ export function validateSettings(settings: RoomSettings, playerCount: number): R
   )
     ? settings.roundDurationSec
     : 90;
+  const selectedCategories = normalizeSelectedCategories(
+    settings.selectedCategories,
+    settings.category
+  );
+  const category =
+    selectedCategories.length >= WORD_CATEGORIES.length
+      ? 'ALL'
+      : (selectedCategories[0] ?? 'ALL');
 
   return {
     ...settings,
     imposterCount,
     roundDurationSec,
+    selectedCategories,
+    category,
   };
 }
 
@@ -67,18 +97,24 @@ export function shuffleArray<T>(items: readonly T[]): T[] {
 }
 
 export function selectWordPair(
-  category: string,
+  categoryOrList: string | string[],
   customWords: WordPair[],
   usedIds: string[] = []
 ): WordPair {
   let pool: WordPair[];
 
-  if (category === 'CUSTOM') {
+  if (Array.isArray(categoryOrList)) {
+    const selectedSet = new Set(categoryOrList);
+    const builtIn = WORD_BANK.filter((pair) => selectedSet.has(pair.category));
+    const custom = selectedSet.has('CUSTOM') ? customWords : [];
+    const combined = [...builtIn, ...custom];
+    pool = combined.length > 0 ? combined : WORD_BANK;
+  } else if (categoryOrList === 'CUSTOM') {
     pool = customWords.length > 0 ? customWords : WORD_BANK;
-  } else if (category === 'ALL') {
+  } else if (categoryOrList === 'ALL') {
     pool = [...WORD_BANK, ...customWords];
   } else {
-    const filtered = WORD_BANK.filter((pair) => pair.category === category);
+    const filtered = WORD_BANK.filter((pair) => pair.category === categoryOrList);
     pool = filtered.length > 0 ? filtered : WORD_BANK;
   }
 

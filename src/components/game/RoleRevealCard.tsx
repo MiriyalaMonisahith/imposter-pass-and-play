@@ -10,7 +10,6 @@ interface RoleRevealCardProps {
   avatarColor: string;
   role: 'CIVILIAN' | 'IMPOSTER';
   assignedWord: string | null | undefined;
-  category: string;
   undercoverMode: boolean;
   hasPeeked: boolean;
   onPeeked: () => void;
@@ -24,7 +23,6 @@ export function RoleRevealCard({
   avatarColor,
   role,
   assignedWord,
-  category,
   undercoverMode,
   hasPeeked,
   onPeeked,
@@ -105,8 +103,8 @@ export function RoleRevealCard({
           <div className="backface-hidden glass-card absolute inset-0 flex flex-col items-center justify-between rounded-3xl p-6 text-center shadow-2xl">
             <div className="flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-400">
               <span>Classified</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-cyan-300">
-                {category === 'ALL' ? 'Mixed Topics' : category}
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-purple-300">
+                Eyes Only
               </span>
             </div>
 
@@ -146,7 +144,7 @@ export function RoleRevealCard({
                 {isBlindImposter ? 'Infiltrator' : 'Secret Word'}
               </span>
               <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-slate-300">
-                {category === 'ALL' ? 'Party Deck' : category}
+                Private
               </span>
             </div>
 

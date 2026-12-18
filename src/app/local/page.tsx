@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
+  Check,
   HelpCircle,
+  Layers,
   LogOut,
   Pause,
   Play,
@@ -15,9 +17,10 @@ import {
   Users,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { useLocalGame } from '@/hooks/useLocalGame';
-import { DURATION_OPTIONS, getMaxImposters } from '@/lib/gameEngine';
+import { DURATION_OPTIONS, getMaxImposters, normalizeSelectedCategories } from '@/lib/gameEngine';
 import { WORD_CATEGORIES } from '@/data/wordBank';
 import { RoleRevealCard } from '@/components/game/RoleRevealCard';
 import { ClueRoundView } from '@/components/game/ClueRoundView';
@@ -44,6 +47,7 @@ export default function LocalGamePage() {
   const [showCover, setShowCover] = useState(isNativeApkBuild);
   const [newPlayerName, setNewPlayerName] = useState('');
   const [lobbyTab, setLobbyTab] = useState<'players' | 'rules'>('players');
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
@@ -57,7 +61,6 @@ export default function LocalGamePage() {
     settings,
     phase,
     roundNumber,
-    activeWordPair,
     revealIndex,
     turnOrder,
     currentTurnIndex,
@@ -90,6 +93,10 @@ export default function LocalGamePage() {
   // Intercept Android hardware / gesture back button dispatched from MainActivity
   useEffect(() => {
     const handleNativeBack = () => {
+      if (categoriesOpen) {
+        setCategoriesOpen(false);
+        return;
+      }
       if (customModalOpen) {
         setCustomModalOpen(false);
         return;
@@ -107,7 +114,7 @@ export default function LocalGamePage() {
 
     window.addEventListener('imposter:native-back', handleNativeBack);
     return () => window.removeEventListener('imposter:native-back', handleNativeBack);
-  }, [customModalOpen, rulesOpen, showCover]);
+  }, [categoriesOpen, customModalOpen, rulesOpen, showCover]);
 
   if (!hydrated) {
     return (
@@ -119,6 +126,42 @@ export default function LocalGamePage() {
 
   const maxImposters = getMaxImposters(players.length);
   const activeRevealPlayer = players[revealIndex];
+  const selectedCategories = normalizeSelectedCategories(
+    settings.selectedCategories,
+    settings.category
+  );
+
+  const toggleCategory = (cat: string) => {
+    const exists = selectedCategories.includes(cat);
+    if (exists && selectedCategories.length <= 1) {
+      return;
+    }
+    const next = exists
+      ? selectedCategories.filter((c) => c !== cat)
+      : [...selectedCategories, cat];
+    updateSettings({ selectedCategories: next });
+  };
+
+  const selectAllCategories = () => {
+    const allCats =
+      customWords.length > 0 ? [...WORD_CATEGORIES, 'CUSTOM'] : [...WORD_CATEGORIES];
+    updateSettings({ selectedCategories: allCats });
+  };
+
+  const categorySummaryText = (() => {
+    const builtInCount = selectedCategories.filter((c) => c !== 'CUSTOM').length;
+    const hasCustom = selectedCategories.includes('CUSTOM');
+    if (builtInCount === WORD_CATEGORIES.length && !hasCustom) {
+      return `All ${WORD_CATEGORIES.length} Categories`;
+    }
+    if (builtInCount === WORD_CATEGORIES.length && hasCustom) {
+      return `All ${WORD_CATEGORIES.length} + Custom`;
+    }
+    if (selectedCategories.length <= 2) {
+      return selectedCategories.map((c) => (c === 'CUSTOM' ? 'Custom' : c)).join(', ');
+    }
+    return `${selectedCategories.length} categories selected`;
+  })();
 
   const handleAddPlayer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -502,11 +545,11 @@ export default function LocalGamePage() {
                     </span>
                   </button>
 
-                  {/* Category + Custom Words */}
+                  {/* Multi-Category Picker + Custom Words */}
                   <div>
                     <div className="mb-1 flex items-center justify-between">
                       <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Word Deck
+                        Categories ({selectedCategories.length} active)
                       </label>
                       <button
                         type="button"
@@ -517,21 +560,19 @@ export default function LocalGamePage() {
                       </button>
                     </div>
 
-                    <select
-                      value={settings.category}
-                      onChange={(e) => updateSettings({ category: e.target.value })}
-                      className="h-11 w-full rounded-xl border border-purple-300/20 bg-[#0F051E]/90 px-3 text-xs font-semibold text-white focus:border-purple-400 focus:outline-none"
+                    <button
+                      type="button"
+                      onClick={() => setCategoriesOpen(true)}
+                      className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-purple-300/20 bg-[#0F051E]/90 px-3 text-left text-xs font-semibold text-white transition hover:border-purple-400/50"
                     >
-                      <option value="ALL">All Categories (272 Pairs)</option>
-                      <option value="CUSTOM" disabled={customWords.length === 0}>
-                        Custom Word Bank ({customWords.length} pairs)
-                      </option>
-                      {WORD_CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <Layers className="h-4 w-4 shrink-0 text-purple-300" />
+                        <span className="truncate">{categorySummaryText}</span>
+                      </span>
+                      <span className="shrink-0 rounded-lg bg-purple-500/25 px-2 py-1 text-[11px] font-bold text-purple-200">
+                        Choose
+                      </span>
+                    </button>
                   </div>
 
                   {/* Vote Mode & Clue Mode */}
@@ -653,7 +694,6 @@ export default function LocalGamePage() {
               avatarColor={activeRevealPlayer.avatarColor}
               role={activeRevealPlayer.role ?? 'CIVILIAN'}
               assignedWord={activeRevealPlayer.assignedWord}
-              category={activeWordPair?.category ?? settings.category}
               undercoverMode={settings.undercoverMode}
               hasPeeked={activeRevealPlayer.hasPeeked}
               onPeeked={() => markPlayerPeeked(activeRevealPlayer.id)}
@@ -676,7 +716,6 @@ export default function LocalGamePage() {
             turnOrder={turnOrder}
             currentTurnIndex={currentTurnIndex}
             clueInputMode={settings.clueInputMode}
-            category={activeWordPair?.category ?? settings.category}
             isLocalMode={true}
             isHost={true}
             onSubmitClue={submitTypedClue}
@@ -800,6 +839,85 @@ export default function LocalGamePage() {
       )}
 
       <RulesDrawer isOpen={rulesOpen} onClose={() => setRulesOpen(false)} />
+
+      {/* Multi-Category Selector Modal */}
+      {categoriesOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="glass-card w-full max-w-md space-y-4 rounded-3xl p-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-black text-white">Select Categories</h2>
+                <p className="text-xs text-slate-400">
+                  Pick 1 or more ({selectedCategories.length} selected) • Hidden during play
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCategoriesOpen(false)}
+                aria-label="Close categories"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {WORD_CATEGORIES.map((cat) => {
+                const active = selectedCategories.includes(cat);
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => toggleCategory(cat)}
+                    className={`flex min-h-[46px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition ${
+                      active
+                        ? 'border-purple-400 bg-purple-500/25 text-white'
+                        : 'border-white/10 bg-white/5 text-slate-400'
+                    }`}
+                  >
+                    <span className="truncate">{cat}</span>
+                    {active && <Check className="h-4 w-4 shrink-0 text-purple-300" />}
+                  </button>
+                );
+              })}
+
+              {customWords.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => toggleCategory('CUSTOM')}
+                  className={`col-span-2 flex min-h-[46px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition ${
+                    selectedCategories.includes('CUSTOM')
+                      ? 'border-fuchsia-400 bg-fuchsia-500/25 text-white'
+                      : 'border-white/10 bg-white/5 text-slate-400'
+                  }`}
+                >
+                  <span>Custom Words ({customWords.length} pairs)</span>
+                  {selectedCategories.includes('CUSTOM') && (
+                    <Check className="h-4 w-4 shrink-0 text-fuchsia-300" />
+                  )}
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={selectAllCategories}
+                className="flex min-h-[46px] items-center justify-center rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-slate-200"
+              >
+                Select All
+              </button>
+              <button
+                type="button"
+                onClick={() => setCategoriesOpen(false)}
+                className="flex min-h-[46px] items-center justify-center rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 text-sm font-bold text-white"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <CustomWordModal
         isOpen={customModalOpen}

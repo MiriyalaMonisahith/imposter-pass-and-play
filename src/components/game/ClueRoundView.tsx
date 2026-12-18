@@ -19,7 +19,6 @@ interface ClueRoundViewProps {
   turnOrder: string[];
   currentTurnIndex: number;
   clueInputMode: ClueInputMode;
-  category: string;
   isLocalMode: boolean;
   localPlayerId?: string;
   isHost: boolean;
@@ -33,7 +32,6 @@ export function ClueRoundView({
   turnOrder,
   currentTurnIndex,
   clueInputMode,
-  category,
   isLocalMode,
   localPlayerId,
   isHost,
@@ -99,10 +97,6 @@ export function ClueRoundView({
                 : `${activePlayer?.name ?? 'Player'}'s Turn`}
             </h2>
           </div>
-
-          <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
-            {category === 'ALL' ? 'Mixed' : category}
-          </span>
         </div>
       </div>
 

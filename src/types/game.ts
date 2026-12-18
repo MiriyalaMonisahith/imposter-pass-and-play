@@ -22,7 +22,8 @@ export interface RoomSettings {
   imposterCount: number;         // 1 to 3 (validated against player count)
   undercoverMode: boolean;       // true = Imposter gets decoyWord; false = Imposter sees "IMPOSTER"
   roundDurationSec: number;      // 30, 60, 90, 120, 180
-  category: string;              // 'ALL' | 'CUSTOM' | specific category name
+  category: string;              // Legacy summary: 'ALL' | 'CUSTOM' | specific category name
+  selectedCategories?: string[]; // Multi-category selection pool
   clueInputMode: ClueInputMode;  // Online mode: spoken aloud vs. typed in app
   localVoteMode: LocalVoteMode;  // Local mode: pass-and-vote vs. group tap
 }

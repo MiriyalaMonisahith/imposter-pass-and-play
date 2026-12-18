@@ -586,7 +586,11 @@ export function useOnlineRoom(roomCode: string, initialHostIntent = false) {
       applyAuthoritativeUpdate((prev) => {
         if (prev.players.length < 3) return null;
         const validSettings = validateSettings(prev.settings, prev.players.length);
-        const wordPair = selectWordPair(validSettings.category, customWords, prev.usedWordIds);
+        const wordPair = selectWordPair(
+          validSettings.selectedCategories ?? validSettings.category,
+          customWords,
+          prev.usedWordIds
+        );
         const assignedPlayers = assignRolesAndWords(prev.players, wordPair, validSettings);
         const turnOrder = buildTurnOrder(assignedPlayers);
 

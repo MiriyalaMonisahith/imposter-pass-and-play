@@ -137,7 +137,11 @@ export const useLocalGame = create<LocalGameState>()(
         }));
 
         const validSettings = validateSettings(state.settings, cleanPlayers.length);
-        const wordPair = selectWordPair(validSettings.category, customWords, state.usedWordIds);
+        const wordPair = selectWordPair(
+          validSettings.selectedCategories ?? validSettings.category,
+          customWords,
+          state.usedWordIds
+        );
         const assignedPlayers = assignRolesAndWords(cleanPlayers, wordPair, validSettings);
         const turnOrder = buildTurnOrder(assignedPlayers);
 
