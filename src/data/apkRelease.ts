@@ -9,9 +9,9 @@ export interface ApkReleaseMetadata {
 }
 
 // Automatically updated on `main` by `.github/workflows/release-apk.yml` on every `v*` tag release.
-export const APK_VERSION = 'v1.0.4';
+export const APK_VERSION = 'v1.0.5';
 export const APK_FILE_SIZE = '6.00 MB';
-export const APK_SHA256 = '281b822951811ddc4c46b074455876bd5ab6e7cbc70b96a470dabbf717fadb69';
+export const APK_SHA256 = '771d971dc9cc8b0577308edb83211f17946d602448079a19d30ba42589eb041e';
 
 export function buildApkFileName(version: string): string {
   return `imposter-offline-${version}-release.apk`;
