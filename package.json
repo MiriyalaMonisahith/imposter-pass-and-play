@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "mobile:sync": "npm run build && npx cap sync android && node -e \"const fs=require('fs'),p='android/app/src/main/res/xml/config.xml';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('<access origin=\\\"*\\\" />','<access origin=\\\"https://localhost/*\\\" />'))\""
+    "mobile:sync": "node -e \"const {execSync}=require('child_process'),fs=require('fs');const env={...process.env,NEXT_PUBLIC_NATIVE_APK:'1'};execSync('npm run build',{stdio:'inherit',env});execSync('npx cap sync android',{stdio:'inherit',env});const p='android/app/src/main/res/xml/config.xml';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('<access origin=\\\"*\\\" />','<access origin=\\\"https://localhost/*\\\" />'))\""
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

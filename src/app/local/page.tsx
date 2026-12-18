@@ -1,17 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import {
-  ArrowLeft,
+  HelpCircle,
+  LogOut,
+  Pause,
   Play,
   Plus,
   RotateCcw,
   Settings2,
-  ShieldCheck,
   Sparkles,
   Trash2,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useLocalGame } from '@/hooks/useLocalGame';
 import { DURATION_OPTIONS, getMaxImposters } from '@/lib/gameEngine';
@@ -22,14 +24,29 @@ import { VotingGrid } from '@/components/game/VotingGrid';
 import { EliminationModal } from '@/components/game/EliminationModal';
 import { ScoreboardView } from '@/components/game/ScoreboardView';
 import { CustomWordModal, loadCustomWords } from '@/components/game/CustomWordModal';
-import { playSound } from '@/lib/sound';
+import { RulesDrawer } from '@/components/ui/RulesDrawer';
+import { playSound, useAudioStore } from '@/lib/sound';
 import type { WordPair } from '@/types/game';
+
+declare global {
+  interface Window {
+    AndroidGame?: {
+      exitApp?: () => void;
+    };
+  }
+}
 
 export default function LocalGamePage() {
   const [hydrated, setHydrated] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [lobbyTab, setLobbyTab] = useState<'players' | 'rules'>('players');
   const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [pauseOpen, setPauseOpen] = useState(false);
   const [customWords, setCustomWords] = useState<WordPair[]>([]);
+
+  const isMuted = useAudioStore((s) => s.isMuted);
+  const toggleMute = useAudioStore((s) => s.toggleMute);
 
   const {
     players,
@@ -66,15 +83,34 @@ export default function LocalGamePage() {
     setCustomWords(loadCustomWords());
   }, []);
 
+  // Intercept Android hardware / gesture back button dispatched from MainActivity
+  useEffect(() => {
+    const handleNativeBack = () => {
+      if (customModalOpen) {
+        setCustomModalOpen(false);
+        return;
+      }
+      if (rulesOpen) {
+        setRulesOpen(false);
+        return;
+      }
+      setPauseOpen((prev) => !prev);
+    };
+
+    window.addEventListener('imposter:native-back', handleNativeBack);
+    return () => window.removeEventListener('imposter:native-back', handleNativeBack);
+  }, [customModalOpen, rulesOpen]);
+
   if (!hydrated) {
     return (
-      <div className="flex min-h-[50dvh] items-center justify-center">
+      <div className="flex h-full items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
       </div>
     );
   }
 
   const maxImposters = getMaxImposters(players.length);
+  const activeRevealPlayer = players[revealIndex];
 
   const handleAddPlayer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,40 +125,406 @@ export default function LocalGamePage() {
     startRound(loadCustomWords());
   };
 
-  // --- ACTIVE PHASES ---
-  if (phase !== 'LOBBY') {
-    const activeRevealPlayer = players[revealIndex];
+  const handleExitApp = () => {
+    if (window.AndroidGame?.exitApp) {
+      window.AndroidGame.exitApp();
+    } else {
+      setPauseOpen(false);
+      backToLobby();
+    }
+  };
 
-    return (
-      <div className="space-y-5 pb-10">
-        {/* Compact Active Game Bar */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-              Pass &amp; Play
-            </span>
-            <span className="font-mono text-xs font-semibold text-slate-400">
-              Round {roundNumber}
+  return (
+    <div className="flex h-full w-full flex-col justify-between gap-2.5 overflow-hidden">
+      {/* Compact Native Game HUD Bar */}
+      <div className="glass-card flex h-12 shrink-0 items-center justify-between rounded-2xl px-3">
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-rose-500 p-[1px]">
+            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#0a192f]">
+              <span className="text-[11px] font-black text-white">IM</span>
+            </div>
+          </div>
+          <div className="leading-tight">
+            <span className="text-sm font-extrabold tracking-tight text-white">IMPOSTER</span>
+            <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-300">
+              {phase === 'LOBBY' ? 'Setup' : `Round ${roundNumber}`}
             </span>
           </div>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200"
+          >
+            {isMuted ? (
+              <VolumeX className="h-4 w-4 text-slate-400" />
+            ) : (
+              <Volume2 className="h-4 w-4 text-emerald-400" />
+            )}
+          </button>
 
           <button
             type="button"
-            onClick={backToLobby}
-            className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
+            onClick={() => setRulesOpen(true)}
+            aria-label="Game rules"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-cyan-300"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            End Round
+            <HelpCircle className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPauseOpen(true)}
+            aria-label="Pause menu"
+            className="flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2.5 text-xs font-bold text-white"
+          >
+            <Pause className="h-3.5 w-3.5 text-amber-300" />
+            <span>Menu</span>
           </button>
         </div>
+      </div>
+
+      {/* Main Locked Game Viewport */}
+      <div className="min-h-0 flex-1 overflow-hidden">
+        {phase === 'LOBBY' && (
+          <div className="flex h-full flex-col justify-between gap-2.5 overflow-hidden">
+            {/* Mobile Tab Switcher (keeps 12 players + all rules within 100dvh with zero scrolling) */}
+            <div className="grid shrink-0 grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#0a192f]/80 p-1 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setLobbyTab('players')}
+                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+                  lobbyTab === 'players'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : 'text-slate-400'
+                }`}
+              >
+                <Users className="h-4 w-4" />
+                Players ({players.length}/12)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLobbyTab('rules')}
+                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+                  lobbyTab === 'rules'
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : 'text-slate-400'
+                }`}
+              >
+                <Settings2 className="h-4 w-4" />
+                Rules &amp; Deck
+              </button>
+            </div>
+
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
+              {/* Players Roster */}
+              <section
+                className={`glass-card flex-col justify-between rounded-3xl p-4 lg:col-span-6 lg:flex ${
+                  lobbyTab === 'players' ? 'flex h-full' : 'hidden'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Users className="h-4 w-4 text-emerald-400" />
+                      <h2 className="text-base font-bold text-white">
+                        Players ({players.length}/12)
+                      </h2>
+                    </div>
+                    {roundNumber > 0 && (
+                      <button
+                        type="button"
+                        onClick={resetScores}
+                        className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        Reset Scores
+                      </button>
+                    )}
+                  </div>
+
+                  <form onSubmit={handleAddPlayer} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newPlayerName}
+                      onChange={(e) => setNewPlayerName(e.target.value)}
+                      placeholder="Add player name..."
+                      maxLength={20}
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-[#020228]/75 px-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!newPlayerName.trim() || players.length >= 12}
+                      className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-cyan-500 px-3.5 text-sm font-bold text-slate-950 disabled:opacity-40"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add
+                    </button>
+                  </form>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {players.map((player, index) => (
+                      <div
+                        key={player.id}
+                        className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5"
+                      >
+                        <span
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-slate-950"
+                          style={{ backgroundColor: player.avatarColor }}
+                        >
+                          {index + 1}
+                        </span>
+
+                        <input
+                          type="text"
+                          value={player.name}
+                          onChange={(e) => updatePlayerName(player.id, e.target.value)}
+                          maxLength={16}
+                          aria-label={`Player ${index + 1} name`}
+                          className="h-8 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-xs font-semibold text-white focus:border-white/20 focus:bg-[#020228]/60 focus:outline-none"
+                        />
+
+                        {player.score > 0 && (
+                          <span className="shrink-0 font-mono text-[10px] font-bold text-cyan-300">
+                            {player.score}
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          disabled={players.length <= 3}
+                          onClick={() => removePlayer(player.id)}
+                          aria-label={`Remove ${player.name}`}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 disabled:opacity-25"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <p className="text-center text-[11px] text-slate-400">
+                  Min 3 players • Tap any name to edit
+                </p>
+              </section>
+
+              {/* Settings Panel */}
+              <section
+                className={`glass-card flex-col justify-between rounded-3xl p-4 lg:col-span-6 lg:flex ${
+                  lobbyTab === 'rules' ? 'flex h-full' : 'hidden'
+                }`}
+              >
+                <div className="space-y-3">
+                  {/* Imposter Count */}
+                  <div>
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      <span>Imposters</span>
+                      <span className="text-slate-500">Max {maxImposters}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[1, 2, 3].map((count) => {
+                        const disabled = count > maxImposters;
+                        const active = settings.imposterCount === count;
+                        return (
+                          <button
+                            key={count}
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => updateSettings({ imposterCount: count })}
+                            className={`min-h-[42px] rounded-xl border text-xs font-bold transition ${
+                              active
+                                ? 'border-rose-400 bg-rose-500/20 text-rose-300'
+                                : 'border-white/10 bg-white/5 text-slate-300'
+                            } disabled:opacity-30`}
+                          >
+                            {count} {count === 1 ? 'Imposter' : 'Imposters'}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Undercover Mode */}
+                  <button
+                    type="button"
+                    onClick={() => updateSettings({ undercoverMode: !settings.undercoverMode })}
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition ${
+                      settings.undercoverMode
+                        ? 'border-amber-400/50 bg-amber-500/15'
+                        : 'border-white/10 bg-white/[0.03]'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <Sparkles
+                          className={`h-3.5 w-3.5 ${
+                            settings.undercoverMode ? 'text-amber-400' : 'text-slate-400'
+                          }`}
+                        />
+                        <span className="text-xs font-bold text-white">Undercover Mode</span>
+                      </div>
+                      <p className="text-[11px] text-slate-400">
+                        {settings.undercoverMode
+                          ? 'Imposter gets a decoy word.'
+                          : 'Imposter sees "IMPOSTER".'}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        settings.undercoverMode
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-white/10 text-slate-300'
+                      }`}
+                    >
+                      {settings.undercoverMode ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+
+                  {/* Category + Custom Words */}
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Word Deck
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setCustomModalOpen(true)}
+                        className="text-xs font-semibold text-cyan-400"
+                      >
+                        + Custom ({customWords.length})
+                      </button>
+                    </div>
+
+                    <select
+                      value={settings.category}
+                      onChange={(e) => updateSettings({ category: e.target.value })}
+                      className="h-11 w-full rounded-xl border border-white/15 bg-[#020228]/90 px-3 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none"
+                    >
+                      <option value="ALL">All Categories (272 Pairs)</option>
+                      <option value="CUSTOM" disabled={customWords.length === 0}>
+                        Custom Word Bank ({customWords.length} pairs)
+                      </option>
+                      {WORD_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Vote Mode & Clue Mode */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Voting
+                      </label>
+                      <div className="grid grid-cols-2 gap-1">
+                        <button
+                          type="button"
+                          onClick={() => updateSettings({ localVoteMode: 'SECRET_PASS' })}
+                          className={`min-h-[40px] rounded-xl border px-1.5 text-[11px] font-bold ${
+                            settings.localVoteMode === 'SECRET_PASS'
+                              ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                              : 'border-white/10 bg-white/5 text-slate-300'
+                          }`}
+                        >
+                          Secret
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateSettings({ localVoteMode: 'GROUP_CONSENSUS' })}
+                          className={`min-h-[40px] rounded-xl border px-1.5 text-[11px] font-bold ${
+                            settings.localVoteMode === 'GROUP_CONSENSUS'
+                              ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                              : 'border-white/10 bg-white/5 text-slate-300'
+                          }`}
+                        >
+                          Group
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Clues
+                      </label>
+                      <div className="grid grid-cols-2 gap-1">
+                        <button
+                          type="button"
+                          onClick={() => updateSettings({ clueInputMode: 'SPOKEN' })}
+                          className={`min-h-[40px] rounded-xl border px-1.5 text-[11px] font-bold ${
+                            settings.clueInputMode === 'SPOKEN'
+                              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                              : 'border-white/10 bg-white/5 text-slate-300'
+                          }`}
+                        >
+                          Spoken
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateSettings({ clueInputMode: 'TYPED' })}
+                          className={`min-h-[40px] rounded-xl border px-1.5 text-[11px] font-bold ${
+                            settings.clueInputMode === 'TYPED'
+                              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                              : 'border-white/10 bg-white/5 text-slate-300'
+                          }`}
+                        >
+                          Typed
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Timer */}
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      Timer
+                    </label>
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {DURATION_OPTIONS.map((sec) => (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => updateSettings({ roundDurationSec: sec })}
+                          className={`min-h-[38px] rounded-xl border font-mono text-xs font-bold ${
+                            settings.roundDurationSec === sec
+                              ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                              : 'border-white/10 bg-white/5 text-slate-300'
+                          }`}
+                        >
+                          {sec}s
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            {/* Pinned Play Button */}
+            <button
+              type="button"
+              disabled={players.length < 3}
+              onClick={handleStartRound}
+              className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 text-base font-bold text-slate-950 shadow-glowCivilian transition hover:brightness-110 disabled:opacity-40"
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>{roundNumber > 0 ? `Start Round ${roundNumber + 1}` : 'Play Round'}</span>
+            </button>
+          </div>
+        )}
 
         {phase === 'ROLE_REVEAL' && activeRevealPlayer && (
-          <div className="space-y-4">
+          <div className="flex h-full flex-col justify-center gap-3 overflow-hidden">
             <div className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
-                Role Reveal • Player {revealIndex + 1} of {players.length}
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-cyan-400">
+                Player {revealIndex + 1} of {players.length}
               </p>
-              <h1 className="mt-1 font-display text-2xl font-black text-white">
+              <h1 className="text-xl font-black text-white">
                 Pass Phone to {activeRevealPlayer.name}
               </h1>
             </div>
@@ -143,8 +545,8 @@ export default function LocalGamePage() {
               }}
               continueLabel={
                 revealIndex < players.length - 1
-                  ? `Hide & Pass to ${players[revealIndex + 1]?.name ?? 'Next Player'}`
-                  : 'All Peeked — Start Clue Round'
+                  ? `Hide & Pass to ${players[revealIndex + 1]?.name ?? 'Next'}`
+                  : 'Start Clue Round'
               }
             />
           </div>
@@ -203,326 +605,68 @@ export default function LocalGamePage() {
           />
         )}
       </div>
-    );
-  }
 
-  // --- LOBBY / SETUP PHASE ---
-  return (
-    <div className="space-y-6 pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/"
-            className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 transition hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Mode Selector
-          </Link>
-          <h1 className="font-display text-3xl font-black tracking-tight text-white">
-            Pass &amp; Play Setup
-          </h1>
+      {/* Native Pause / Exit Dialog */}
+      {pauseOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="glass-card w-full max-w-xs space-y-3 rounded-3xl p-5 text-center shadow-2xl">
+            <h2 className="text-xl font-black text-white">Game Menu</h2>
+            <p className="text-xs text-slate-400">
+              {phase === 'LOBBY' ? 'Ready to deal a round.' : `Round ${roundNumber} in progress.`}
+            </p>
+
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setPauseOpen(false)}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-sm font-bold text-slate-950"
+              >
+                <Play className="h-4 w-4 fill-current" />
+                Resume
+              </button>
+
+              {phase !== 'LOBBY' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    backToLobby();
+                    setPauseOpen(false);
+                  }}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 text-sm font-bold text-white"
+                >
+                  <Settings2 className="h-4 w-4 text-cyan-300" />
+                  End Round &amp; Setup
+                </button>
+              )}
+
+              {roundNumber > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetScores();
+                    setPauseOpen(false);
+                  }}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 text-sm font-bold text-amber-300"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Reset All Scores
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleExitApp}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/15 text-sm font-bold text-rose-300"
+              >
+                <LogOut className="h-4 w-4" />
+                Exit Game
+              </button>
+            </div>
+          </div>
         </div>
+      )}
 
-        {roundNumber > 0 && (
-          <button
-            type="button"
-            onClick={resetScores}
-            className="flex min-h-[44px] items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Scores
-          </button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Players Roster */}
-        <section className="glass-card rounded-3xl p-5 lg:col-span-6">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-emerald-400" />
-              <h2 className="font-display text-lg font-bold text-white">
-                Players ({players.length}/12)
-              </h2>
-            </div>
-            <span className="text-xs text-slate-400">Min 3 players</span>
-          </div>
-
-          <form onSubmit={handleAddPlayer} className="mb-4 flex gap-2">
-            <input
-              type="text"
-              value={newPlayerName}
-              onChange={(e) => setNewPlayerName(e.target.value)}
-              placeholder="Add player name..."
-              maxLength={20}
-              className="h-12 min-w-0 flex-1 rounded-xl border border-white/15 bg-[#020228]/75 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!newPlayerName.trim() || players.length >= 12}
-              className="flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl bg-cyan-500 px-4 text-sm font-bold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Plus className="h-4 w-4" />
-              Add
-            </button>
-          </form>
-
-          <div className="space-y-2">
-            {players.map((player, index) => (
-              <div
-                key={player.id}
-                className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2"
-              >
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-slate-950"
-                  style={{ backgroundColor: player.avatarColor }}
-                >
-                  {index + 1}
-                </span>
-
-                <input
-                  type="text"
-                  value={player.name}
-                  onChange={(e) => updatePlayerName(player.id, e.target.value)}
-                  maxLength={20}
-                  aria-label={`Player ${index + 1} name`}
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 font-display text-sm font-semibold text-white transition focus:border-white/20 focus:bg-[#020228]/60 focus:outline-none"
-                />
-
-                {player.score > 0 && (
-                  <span className="shrink-0 font-mono text-xs font-bold text-cyan-300">
-                    {player.score}p
-                  </span>
-                )}
-
-                <button
-                  type="button"
-                  disabled={players.length <= 3}
-                  onClick={() => removePlayer(player.id)}
-                  aria-label={`Remove ${player.name}`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-25"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Settings Panel */}
-        <section className="glass-card flex flex-col justify-between rounded-3xl p-5 lg:col-span-6">
-          <div className="space-y-5">
-            <div className="flex items-center gap-2">
-              <Settings2 className="h-5 w-5 text-cyan-400" />
-              <h2 className="font-display text-lg font-bold text-white">Game Rules</h2>
-            </div>
-
-            {/* Imposter Count */}
-            <div>
-              <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-400">
-                <span>Imposters</span>
-                <span className="text-slate-500">Max {maxImposters} for {players.length} players</span>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {[1, 2, 3].map((count) => {
-                  const disabled = count > maxImposters;
-                  const active = settings.imposterCount === count;
-                  return (
-                    <button
-                      key={count}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => updateSettings({ imposterCount: count })}
-                      className={`min-h-[48px] rounded-xl border font-display text-sm font-bold transition ${
-                        active
-                          ? 'border-rose-400 bg-rose-500/20 text-rose-300'
-                          : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
-                      } disabled:cursor-not-allowed disabled:opacity-30`}
-                    >
-                      {count} {count === 1 ? 'Imposter' : 'Imposters'}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Undercover Mode */}
-            <button
-              type="button"
-              onClick={() => updateSettings({ undercoverMode: !settings.undercoverMode })}
-              className={`flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
-                settings.undercoverMode
-                  ? 'border-amber-400/50 bg-amber-500/15'
-                  : 'border-white/10 bg-white/[0.03] hover:border-white/20'
-              }`}
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <Sparkles
-                    className={`h-4 w-4 ${
-                      settings.undercoverMode ? 'text-amber-400' : 'text-slate-400'
-                    }`}
-                  />
-                  <span className="font-display text-sm font-bold text-white">
-                    Undercover Mode
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  {settings.undercoverMode
-                    ? 'ON: Imposter gets a sneaky Decoy Word instead of "IMPOSTER".'
-                    : 'OFF: Imposter sees "IMPOSTER" and has no word.'}
-                </p>
-              </div>
-              <span
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
-                  settings.undercoverMode
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-white/10 text-slate-300'
-                }`}
-              >
-                {settings.undercoverMode ? 'ON' : 'OFF'}
-              </span>
-            </button>
-
-            {/* Category + Custom Words */}
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Word Category
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setCustomModalOpen(true)}
-                  className="text-xs font-semibold text-cyan-400 hover:text-cyan-300"
-                >
-                  + Custom Words ({customWords.length})
-                </button>
-              </div>
-
-              <select
-                value={settings.category}
-                onChange={(e) => updateSettings({ category: e.target.value })}
-                className="h-12 w-full rounded-xl border border-white/15 bg-[#020228]/90 px-3.5 text-sm font-medium text-white focus:border-cyan-400 focus:outline-none"
-              >
-                <option value="ALL">All Categories (270+ Pairs)</option>
-                <option value="CUSTOM" disabled={customWords.length === 0}>
-                  Custom Word Bank ({customWords.length} pairs)
-                </option>
-                {WORD_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Vote Mode & Clue Mode */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Voting Style
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ localVoteMode: 'SECRET_PASS' })}
-                    className={`min-h-[44px] rounded-xl border px-2 text-xs font-bold transition ${
-                      settings.localVoteMode === 'SECRET_PASS'
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                        : 'border-white/10 bg-white/5 text-slate-300'
-                    }`}
-                  >
-                    Secret Pass
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ localVoteMode: 'GROUP_CONSENSUS' })}
-                    className={`min-h-[44px] rounded-xl border px-2 text-xs font-bold transition ${
-                      settings.localVoteMode === 'GROUP_CONSENSUS'
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                        : 'border-white/10 bg-white/5 text-slate-300'
-                    }`}
-                  >
-                    Group Tap
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Clue Delivery
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ clueInputMode: 'SPOKEN' })}
-                    className={`min-h-[44px] rounded-xl border px-2 text-xs font-bold transition ${
-                      settings.clueInputMode === 'SPOKEN'
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                        : 'border-white/10 bg-white/5 text-slate-300'
-                    }`}
-                  >
-                    Spoken Aloud
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ clueInputMode: 'TYPED' })}
-                    className={`min-h-[44px] rounded-xl border px-2 text-xs font-bold transition ${
-                      settings.clueInputMode === 'TYPED'
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                        : 'border-white/10 bg-white/5 text-slate-300'
-                    }`}
-                  >
-                    Typed In App
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Timer */}
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Discussion Timer
-              </label>
-              <div className="grid grid-cols-5 gap-1.5">
-                {DURATION_OPTIONS.map((sec) => (
-                  <button
-                    key={sec}
-                    type="button"
-                    onClick={() => updateSettings({ roundDurationSec: sec })}
-                    className={`min-h-[44px] rounded-xl border font-mono text-xs font-bold transition ${
-                      settings.roundDurationSec === sec
-                        ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                        : 'border-white/10 bg-white/5 text-slate-300'
-                    }`}
-                  >
-                    {sec}s
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={players.length < 3}
-            onClick={handleStartRound}
-            className="mt-6 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 font-display text-base font-bold text-slate-950 shadow-glowCivilian transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Play className="h-5 w-5 fill-current" />
-            <span>{roundNumber > 0 ? `Start Round ${roundNumber + 1}` : 'Deal Secret Words'}</span>
-          </button>
-        </section>
-      </div>
-
-      {/* Quick Tip */}
-      <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-slate-400">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-        <span>
-          Progress is saved automatically on this device — refreshing the page won&apos;t lose your
-          round or leaderboard scores.
-        </span>
-      </div>
+      <RulesDrawer isOpen={rulesOpen} onClose={() => setRulesOpen(false)} />
 
       <CustomWordModal
         isOpen={customModalOpen}

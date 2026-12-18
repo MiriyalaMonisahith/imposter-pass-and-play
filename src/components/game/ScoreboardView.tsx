@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Crown,
@@ -36,6 +36,7 @@ export function ScoreboardView({
   onPlayNextRound,
   onBackToSettings,
 }: ScoreboardViewProps) {
+  const [activeTab, setActiveTab] = useState<'scores' | 'identities'>('scores');
   const playedAudioRef = useRef(false);
 
   useEffect(() => {
@@ -51,190 +52,185 @@ export function ScoreboardView({
   const tally = tallyVotes(players);
 
   const reasonHeadline: Record<RoundSummary['winReason'], string> = {
-    IMPOSTER_CAUGHT: 'The Imposter was caught and missed their Last Stand guess!',
-    LAST_STAND_GUESSED: 'Caught — but the Imposter guessed the secret word to steal the win!',
-    IMPOSTER_SURVIVED: 'An innocent Civilian was voted out. The Imposter walks free!',
-    TIE_SURVIVAL: 'The vote ended in a tie — the Imposter escapes undetected!',
+    IMPOSTER_CAUGHT: 'Imposter caught and missed Last Stand!',
+    LAST_STAND_GUESSED: 'Caught — but guessed the word on Last Stand!',
+    IMPOSTER_SURVIVED: 'A Civilian was voted out. Imposter wins!',
+    TIE_SURVIVAL: 'Vote tied — the Imposter escapes!',
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5">
-      {/* Winner Banner */}
+    <div className="mx-auto flex h-full w-full max-w-2xl flex-col justify-between gap-3">
+      {/* Winner & Secret Word Card */}
       <motion.div
-        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+        initial={{ opacity: 0, y: 8, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        className={`glass-card overflow-hidden rounded-3xl p-6 text-center ${
+        className={`glass-card shrink-0 rounded-3xl p-4 text-center ${
           civiliansWon
             ? 'border-emerald-500/40 shadow-glowCivilian'
             : 'border-rose-500/40 shadow-glowImposter'
         }`}
       >
-        <div
-          className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl ${
-            civiliansWon
-              ? 'bg-emerald-500/20 text-emerald-400'
-              : 'bg-rose-500/20 text-rose-400'
-          }`}
-        >
-          {civiliansWon ? <ShieldCheck className="h-9 w-9" /> : <Skull className="h-9 w-9" />}
+        <div className="flex items-center justify-center gap-3">
+          <div
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+              civiliansWon
+                ? 'bg-emerald-500/20 text-emerald-400'
+                : 'bg-rose-500/20 text-rose-400'
+            }`}
+          >
+            {civiliansWon ? <ShieldCheck className="h-6 w-6" /> : <Skull className="h-6 w-6" />}
+          </div>
+          <div className="text-left">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+              Round {roundNumber} Result
+            </p>
+            <h2
+              className={`font-display text-2xl font-black leading-tight ${
+                civiliansWon ? 'text-emerald-400' : 'text-rose-400'
+              }`}
+            >
+              {civiliansWon ? 'CIVILIANS WIN!' : 'IMPOSTER WINS!'}
+            </h2>
+          </div>
         </div>
 
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
-          Round {roundNumber} Complete
-        </p>
-        <h2
-          className={`mt-1 font-display text-3xl font-black tracking-tight sm:text-4xl ${
-            civiliansWon ? 'text-emerald-400' : 'text-rose-400'
-          }`}
-        >
-          {civiliansWon ? 'CIVILIANS WIN!' : 'IMPOSTER WINS!'}
-        </h2>
-        <p className="mt-2 text-sm text-slate-300">{reasonHeadline[summary.winReason]}</p>
+        <p className="mt-1.5 text-xs text-slate-300">{reasonHeadline[summary.winReason]}</p>
 
-        {/* Secret Word Reveal */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-              Civilian Secret Word
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+              Secret Word
             </p>
-            <p className="mt-1 font-display text-xl font-black text-white">
+            <p className="truncate font-display text-base font-black text-white">
               {summary.civilianWord}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-              {undercoverMode ? 'Undercover Decoy Word' : 'Paired Decoy Word'}
+          <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+              {undercoverMode ? 'Decoy Word' : 'Paired Decoy'}
             </p>
-            <p className="mt-1 font-display text-xl font-black text-white">
+            <p className="truncate font-display text-base font-black text-white">
               {summary.decoyWord}
             </p>
           </div>
         </div>
 
         {summary.lastStandGuess && (
-          <div className="mt-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-slate-300">
+          <p className="mt-2 text-[11px] text-slate-300">
             Last Stand Guess:{' '}
             <strong className="text-amber-300">&ldquo;{summary.lastStandGuess}&rdquo;</strong>
-          </div>
+          </p>
         )}
       </motion.div>
 
-      {/* Role & Vote Breakdown */}
-      <div className="glass-card rounded-3xl p-5">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          <Sparkles className="h-4 w-4 text-cyan-400" />
-          <span>Identities &amp; Votes</span>
+      {/* Tabbed Breakdown (fits 12 players cleanly without scrolling) */}
+      <div className="glass-card flex flex-1 flex-col justify-between rounded-3xl p-4">
+        <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#020228]/60 p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('scores')}
+            className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
+              activeTab === 'scores'
+                ? 'bg-cyan-500/20 text-cyan-300'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Trophy className="h-3.5 w-3.5" />
+            Leaderboard
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('identities')}
+            className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
+              activeTab === 'identities'
+                ? 'bg-rose-500/20 text-rose-300'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Roles &amp; Votes
+          </button>
         </div>
 
-        <div className="space-y-2">
-          {players.map((player) => {
-            const isImposter = player.role === 'IMPOSTER';
-            const target = player.votedForId ? playerMap.get(player.votedForId) : undefined;
-            const votesReceived = tally.counts[player.id] ?? 0;
-
-            return (
+        {activeTab === 'scores' ? (
+          <div className="grid flex-1 content-start grid-cols-2 gap-2">
+            {sortedPlayers.map((player, idx) => (
               <div
                 key={player.id}
-                className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 ${
-                  isImposter
-                    ? 'border-rose-500/35 bg-rose-500/10'
-                    : 'border-white/10 bg-white/[0.03]'
-                }`}
+                className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="w-4 shrink-0 font-mono text-xs font-bold text-slate-400">
+                    {idx === 0 && player.score > 0 ? (
+                      <Crown className="h-3.5 w-3.5 text-amber-400" />
+                    ) : (
+                      `${idx + 1}`
+                    )}
+                  </span>
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-slate-950"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-slate-950"
                     style={{ backgroundColor: player.avatarColor }}
                   >
                     {player.name.slice(0, 2).toUpperCase()}
                   </span>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-display text-sm font-bold text-white">
-                        {player.name}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          isImposter
-                            ? 'bg-rose-500/25 text-rose-300'
-                            : 'bg-emerald-500/20 text-emerald-300'
-                        }`}
-                      >
-                        {isImposter ? 'Imposter' : 'Civilian'}
-                      </span>
-                      {player.id === summary.eliminatedPlayerId && (
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-                          Voted Out
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-400">
-                      {target ? `Voted for ${target.name}` : 'No individual vote'}
-                      {player.submittedClue ? ` • Clue: "${player.submittedClue}"` : ''}
-                    </p>
-                  </div>
+                  <span className="truncate text-xs font-bold text-white">{player.name}</span>
                 </div>
-
-                {votesReceived > 0 && (
-                  <span className="font-mono text-xs font-bold text-slate-300">
-                    {votesReceived} {votesReceived === 1 ? 'vote' : 'votes'}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Leaderboard */}
-      <div className="glass-card rounded-3xl p-5">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          <Trophy className="h-4 w-4 text-amber-400" />
-          <span>Leaderboard</span>
-        </div>
-
-        <div className="space-y-2">
-          {sortedPlayers.map((player, idx) => (
-            <div
-              key={player.id}
-              className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex w-6 items-center justify-center font-mono text-sm font-bold text-slate-400">
-                  {idx === 0 && player.score > 0 ? (
-                    <Crown className="h-4 w-4 text-amber-400" />
-                  ) : (
-                    `#${idx + 1}`
-                  )}
+                <span className="shrink-0 font-mono text-xs font-extrabold text-cyan-300">
+                  {player.score}
                 </span>
-                <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-slate-950"
-                  style={{ backgroundColor: player.avatarColor }}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid flex-1 content-start grid-cols-2 gap-2">
+            {players.map((player) => {
+              const isImposter = player.role === 'IMPOSTER';
+              const target = player.votedForId ? playerMap.get(player.votedForId) : undefined;
+              const votesReceived = tally.counts[player.id] ?? 0;
+
+              return (
+                <div
+                  key={player.id}
+                  className={`rounded-xl border px-2.5 py-2 ${
+                    isImposter
+                      ? 'border-rose-500/40 bg-rose-500/15'
+                      : 'border-white/10 bg-white/[0.03]'
+                  }`}
                 >
-                  {player.name.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="font-display text-sm font-bold text-white">{player.name}</span>
-              </div>
-
-              <span className="font-mono text-base font-extrabold text-cyan-300">
-                {player.score} pts
-              </span>
-            </div>
-          ))}
-        </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="truncate text-xs font-bold text-white">{player.name}</span>
+                    <span
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                        isImposter
+                          ? 'bg-rose-500/30 text-rose-200'
+                          : 'bg-emerald-500/20 text-emerald-300'
+                      }`}
+                    >
+                      {isImposter ? 'IMP' : 'CIV'}
+                    </span>
+                  </div>
+                  <p className="truncate text-[10px] text-slate-400">
+                    {target ? `→ ${target.name}` : 'No vote'}
+                    {votesReceived > 0 ? ` (${votesReceived}v)` : ''}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Next Round Controls */}
       {mode === 'local' || isHost ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid shrink-0 grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={onBackToSettings}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 font-display text-sm font-bold text-white transition hover:bg-white/10"
+            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 text-sm font-bold text-white"
           >
             <Settings className="h-4 w-4 text-slate-300" />
-            Change Settings
+            Setup
           </button>
 
           <button
@@ -243,15 +239,15 @@ export function ScoreboardView({
               playSound('flip');
               onPlayNextRound();
             }}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 font-display text-base font-bold text-slate-950 shadow-glowCivilian transition hover:brightness-110"
+            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-sm font-bold text-slate-950 shadow-glowCivilian"
           >
             <Play className="h-4 w-4 fill-current" />
-            Play Next Round
+            Next Round
           </button>
         </div>
       ) : (
-        <div className="glass-card rounded-2xl p-4 text-center text-sm text-slate-300">
-          Waiting for the Host to start the next round or adjust room settings...
+        <div className="glass-card shrink-0 rounded-2xl p-3 text-center text-xs text-slate-300">
+          Waiting for Host...
         </div>
       )}
     </div>

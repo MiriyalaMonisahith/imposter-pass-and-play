@@ -50,16 +50,16 @@ export function RulesDrawer({ isOpen, onClose }: RulesDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-white/10 bg-[#071126] text-white shadow-2xl"
+            className="relative z-10 flex h-[100dvh] w-full max-w-md flex-col overflow-hidden border-l border-white/10 bg-[#071126] text-white shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
                   <BookOpen className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-lg font-bold tracking-tight">How to Play</h2>
-                  <p className="text-xs text-slate-400">2-minute party briefing</p>
+                  <h2 className="font-display text-base font-bold tracking-tight">How to Play</h2>
+                  <p className="text-[11px] text-slate-400">Quick game rules</p>
                 </div>
               </div>
               <button
@@ -72,106 +72,92 @@ export function RulesDrawer({ isOpen, onClose }: RulesDrawerProps) {
               </button>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+            <div className="flex flex-1 flex-col justify-between gap-3 overflow-hidden px-4 py-3.5">
               {/* Role Cards */}
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  The Roles
+              <section className="space-y-2">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Roles
                 </h3>
 
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-                  <div className="mb-1.5 flex items-center gap-2 text-emerald-400">
-                    <ShieldCheck className="h-5 w-5" />
-                    <span className="font-display font-bold">Civilian</span>
+                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+                  <div className="mb-0.5 flex items-center gap-2 text-emerald-400">
+                    <ShieldCheck className="h-4 w-4" />
+                    <span className="font-display text-sm font-bold">Civilian</span>
                   </div>
-                  <p className="text-sm leading-relaxed text-slate-200">
-                    Every Civilian shares the exact same <strong>Secret Word</strong>. Give clues
-                    subtle enough to prove you belong, without handing the word to the Imposter.
+                  <p className="text-xs leading-snug text-slate-200">
+                    Shares the exact <strong>Secret Word</strong>. Give clues that prove you belong
+                    without giving the word away.
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4">
-                  <div className="mb-1.5 flex items-center gap-2 text-rose-400">
-                    <Skull className="h-5 w-5" />
-                    <span className="font-display font-bold">Imposter (Classic)</span>
+                <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
+                  <div className="mb-0.5 flex items-center gap-2 text-rose-400">
+                    <Skull className="h-4 w-4" />
+                    <span className="font-display text-sm font-bold">Imposter (Classic)</span>
                   </div>
-                  <p className="text-sm leading-relaxed text-slate-200">
-                    You see <strong>IMPOSTER</strong> with no word. Listen to everyone else&apos;s
-                    clues, improvise a believable answer, and blend in to survive the vote.
+                  <p className="text-xs leading-snug text-slate-200">
+                    Sees <strong>IMPOSTER</strong> with no word. Listen to others, bluff a clue,
+                    and survive the vote.
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
-                  <div className="mb-1.5 flex items-center gap-2 text-amber-400">
-                    <Sparkles className="h-5 w-5" />
-                    <span className="font-display font-bold">Undercover Variant</span>
+                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3">
+                  <div className="mb-0.5 flex items-center gap-2 text-amber-400">
+                    <Sparkles className="h-4 w-4" />
+                    <span className="font-display text-sm font-bold">Undercover Variant</span>
                   </div>
-                  <p className="text-sm leading-relaxed text-slate-200">
-                    When Undercover Mode is ON, the Imposter receives a{' '}
-                    <strong>similar Decoy Word</strong> (e.g. <em>Matcha</em> instead of{' '}
-                    <em>Espresso</em>) and their card looks identical to a Civilian&apos;s!
+                  <p className="text-xs leading-snug text-slate-200">
+                    Imposter gets a <strong>similar Decoy Word</strong> (e.g. <em>Matcha</em> vs{' '}
+                    <em>Espresso</em>) on an identical card.
                   </p>
                 </div>
               </section>
 
               {/* Turn Flow */}
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <section className="space-y-2">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Round Flow
                 </h3>
-                <div className="space-y-2.5">
-                  <div className="flex gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
-                    <EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />
-                    <div>
-                      <p className="text-sm font-semibold text-white">1. Press &amp; Hold to Peek</p>
-                      <p className="text-xs text-slate-400">
-                        Hold your card to check your role. Lifting your finger instantly hides it
-                        so nobody nearby can peek.
-                      </p>
-                    </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                    <EyeOff className="h-4 w-4 shrink-0 text-cyan-400" />
+                    <p className="text-xs text-slate-200">
+                      <strong>1. Hold to Peek:</strong> Release finger to hide word instantly.
+                    </p>
                   </div>
 
-                  <div className="flex gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
-                    <MessageSquare className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-                    <div>
-                      <p className="text-sm font-semibold text-white">2. One-Word Clue Round</p>
-                      <p className="text-xs text-slate-400">
-                        Going in turn order, each player says (or types) one clue related to the
-                        secret word. Never say the word itself!
-                      </p>
-                    </div>
+                  <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                    <MessageSquare className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <p className="text-xs text-slate-200">
+                      <strong>2. 1-Word Clue:</strong> Each player gives one clue in turn order.
+                    </p>
                   </div>
 
-                  <div className="flex gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
-                    <Vote className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
-                    <div>
-                      <p className="text-sm font-semibold text-white">3. Debate, Vote &amp; Last Stand</p>
-                      <p className="text-xs text-slate-400">
-                        Vote out the suspect. Ties or wrong votes let the Imposter win! If the
-                        Imposter is caught, they get <strong>one Last Stand guess</strong> at the
-                        Civilians&apos; word to steal victory.
-                      </p>
-                    </div>
+                  <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                    <Vote className="h-4 w-4 shrink-0 text-amber-400" />
+                    <p className="text-xs text-slate-200">
+                      <strong>3. Vote &amp; Last Stand:</strong> Caught imposters get 1 word guess.
+                    </p>
                   </div>
                 </div>
               </section>
 
               {/* Scoring */}
-              <section className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <section className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Scoring
                 </h3>
-                <ul className="space-y-1.5 text-xs text-slate-300">
+                <ul className="space-y-1 text-xs text-slate-300">
                   <li className="flex justify-between">
-                    <span>Civilians win the round</span>
+                    <span>Civilians win</span>
                     <span className="font-mono font-semibold text-emerald-400">+100 pts</span>
                   </li>
                   <li className="flex justify-between">
-                    <span>Bonus for voting the Imposter</span>
+                    <span>Correct vote bonus</span>
                     <span className="font-mono font-semibold text-cyan-400">+25 pts</span>
                   </li>
                   <li className="flex justify-between">
-                    <span>Imposter survives or wins Last Stand</span>
+                    <span>Imposter survives / Last Stand</span>
                     <span className="font-mono font-semibold text-rose-400">+150 pts</span>
                   </li>
                 </ul>

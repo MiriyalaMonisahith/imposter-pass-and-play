@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AppHeader } from '@/components/ui/RulesDrawer';
 
+const isNativeApk = process.env.NEXT_PUBLIC_NATIVE_APK === '1';
+
 export const metadata: Metadata = {
   title: 'IMPOSTER — Offline Party Deduction',
   description:
@@ -11,6 +13,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
   themeColor: '#020228',
 };
 
@@ -20,12 +25,30 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="party-bg min-h-[100dvh] font-sans text-white antialiased selection:bg-cyan-500/30 selection:text-white">
-        <AppHeader />
-        <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-4xl px-4 py-6 sm:py-8">
-          {children}
-        </main>
+    <html
+      lang="en"
+      className="dark"
+      data-native-game={isNativeApk ? 'true' : 'false'}
+    >
+      <body
+        className={`party-bg font-sans text-white antialiased selection:bg-cyan-500/30 selection:text-white ${
+          isNativeApk
+            ? 'h-[100dvh] w-[100vw] overflow-hidden'
+            : 'min-h-[100dvh]'
+        }`}
+      >
+        {isNativeApk ? (
+          <main className="mx-auto flex h-[100dvh] w-[100vw] max-w-4xl flex-col overflow-hidden px-3 py-2.5 sm:px-4 sm:py-4">
+            {children}
+          </main>
+        ) : (
+          <>
+            <AppHeader />
+            <main className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-4xl px-4 py-6 sm:py-8">
+              {children}
+            </main>
+          </>
+        )}
       </body>
     </html>
   );

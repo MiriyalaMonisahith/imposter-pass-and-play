@@ -99,7 +99,7 @@ export function RoleRevealCard({
           }}
           animate={{ rotateY: isPeeking ? 180 : 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-          className="preserve-3d relative h-80 w-full cursor-pointer touch-none select-none focus:outline-none sm:h-[340px]"
+          className="preserve-3d relative h-[265px] w-full cursor-pointer touch-none select-none focus:outline-none sm:h-[320px]"
         >
           {/* Front Face (Concealed) */}
           <div className="backface-hidden glass-card absolute inset-0 flex flex-col items-center justify-between rounded-3xl p-6 text-center shadow-2xl">

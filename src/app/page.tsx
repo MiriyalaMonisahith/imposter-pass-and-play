@@ -19,6 +19,9 @@ import { WORD_BANK, WORD_CATEGORIES } from '@/data/wordBank';
 import { playSound } from '@/lib/sound';
 import { CustomWordModal, loadCustomWords } from '@/components/game/CustomWordModal';
 import { ApkDownloadCard } from '@/components/ui/ApkDownloadCard';
+import LocalGamePage from '@/app/local/page';
+
+const isNativeApkBuild = process.env.NEXT_PUBLIC_NATIVE_APK === '1';
 
 export default function HomePage() {
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -27,6 +30,11 @@ export default function HomePage() {
   useEffect(() => {
     setCustomWordCount(loadCustomWords().length);
   }, []);
+
+  // Inside the Android APK, render the locked native game directly with zero web chrome or links.
+  if (isNativeApkBuild) {
+    return <LocalGamePage />;
+  }
 
   return (
     <div className="space-y-7 pb-10">

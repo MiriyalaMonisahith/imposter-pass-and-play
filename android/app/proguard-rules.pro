@@ -2,6 +2,7 @@
 
 # Preserve main entry point & Capacitor bridge annotations/classes
 -keep class com.imposterparty.offline.MainActivity { *; }
+-keep class com.imposterparty.offline.MainActivity$AndroidGameBridge { *; }
 -keep class com.getcapacitor.** { *; }
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
