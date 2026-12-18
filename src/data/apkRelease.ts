@@ -15,9 +15,9 @@ export const APK_RELEASE: ApkReleaseMetadata = {
   repo: 'imposter-pass-and-play',
   version: 'v1.0.1',
   fileName: 'imposter-offline-v1.0.1-release.apk',
-  fileSize: '1.32 MB',
+  fileSize: '1.74 MB',
   minAndroid: 'Android 12+ (API 31)',
-  sha256: '0df8fedd3959d434e398e5cae21439d8bd134840bed95d54de4eb18770b2091d',
+  sha256: 'cbfff40d76cae7a5d48ef31b371da11c3abb8aaf4d506ef0ccc99aaf0be0d8ae',
 };
 
 const GITHUB_RELEASE_ASSET_PATTERN =
