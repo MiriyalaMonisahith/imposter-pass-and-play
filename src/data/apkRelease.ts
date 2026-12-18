@@ -13,10 +13,10 @@ export interface ApkReleaseMetadata {
 export const APK_RELEASE: ApkReleaseMetadata = {
   owner: 'MiriyalaMonisahith',
   repo: 'imposter-pass-and-play',
-  version: 'v1.0.0',
-  fileName: 'imposter-offline-v1.0.0-release.apk',
+  version: 'v1.0.1',
+  fileName: 'imposter-offline-v1.0.1-release.apk',
   fileSize: '1.32 MB',
-  minAndroid: 'Android 8.0+ (API 26)',
+  minAndroid: 'Android 12+ (API 31)',
   sha256: '0df8fedd3959d434e398e5cae21439d8bd134840bed95d54de4eb18770b2091d',
 };
 

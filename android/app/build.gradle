@@ -42,7 +42,7 @@ android {
                 storePassword hasEnvSigning ? envKeystorePassword : keystoreProperties['storePassword']
                 keyAlias hasEnvSigning ? envKeyAlias : keystoreProperties['keyAlias']
                 keyPassword hasEnvSigning ? envKeyPassword : keystoreProperties['keyPassword']
-                // Enforce modern v2/v3 APK Signature Schemes (minSdk 26 >= Android 8.0)
+                // Enforce modern v2/v3 APK Signature Schemes (minSdk 31 >= Android 12)
                 enableV1Signing false
                 enableV2Signing true
                 enableV3Signing true
