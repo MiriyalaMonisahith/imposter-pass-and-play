@@ -12,6 +12,7 @@ import {
   DEFAULT_SETTINGS,
   generatePlayerId,
   pickNextAvatarColor,
+  resequenceDefaultPlayerNames,
   resolveVoteOutcome,
   selectWordPair,
   validateSettings,
@@ -31,9 +32,10 @@ interface LocalGameState {
   roundSummary: RoundSummary | null;
   usedWordIds: string[];
 
-  addPlayer: (name: string) => void;
+  addPlayer: (name?: string) => void;
   removePlayer: (id: string) => void;
   updatePlayerName: (id: string, name: string) => void;
+  finalizePlayerName: (id: string) => void;
   updateSettings: (partial: Partial<RoomSettings>) => void;
   startRound: (customWords: WordPair[]) => void;
   markPlayerPeeked: (playerId: string) => void;
@@ -53,6 +55,7 @@ function createInitialPlayers(): Player[] {
   return ['Player 1', 'Player 2', 'Player 3', 'Player 4'].map((name, idx) => ({
     id: `local-${idx + 1}`,
     name,
+    isCustomName: false,
     avatarColor: AVATAR_COLORS[idx]!,
     isHost: idx === 0,
     isConnected: true,
@@ -77,21 +80,22 @@ export const useLocalGame = create<LocalGameState>()(
       roundSummary: null,
       usedWordIds: [],
 
-      addPlayer: (name: string) => {
+      addPlayer: (name = '') => {
         const trimmed = name.trim();
-        if (!trimmed) return;
         set((state) => {
           if (state.players.length >= 12) return state;
+          const isCustom = trimmed.length > 0;
           const nextPlayer: Player = {
             id: generatePlayerId(),
             name: trimmed.slice(0, 20),
+            isCustomName: isCustom,
             avatarColor: pickNextAvatarColor(state.players),
             isHost: state.players.length === 0,
             isConnected: true,
             score: 0,
             hasPeeked: false,
           };
-          const nextPlayers = [...state.players, nextPlayer];
+          const nextPlayers = resequenceDefaultPlayerNames([...state.players, nextPlayer]);
           return {
             players: nextPlayers,
             settings: validateSettings(state.settings, nextPlayers.length),
@@ -103,19 +107,40 @@ export const useLocalGame = create<LocalGameState>()(
         set((state) => {
           if (state.players.length <= 3) return state;
           const filtered = state.players.filter((p) => p.id !== id);
+          const nextPlayers = resequenceDefaultPlayerNames(filtered);
           return {
-            players: filtered,
-            settings: validateSettings(state.settings, filtered.length),
+            players: nextPlayers,
+            settings: validateSettings(state.settings, nextPlayers.length),
           };
         });
       },
 
       updatePlayerName: (id: string, name: string) => {
-        set((state) => ({
-          players: state.players.map((p) =>
-            p.id === id ? { ...p, name: name.slice(0, 20) } : p
-          ),
-        }));
+        set((state) => {
+          const sliced = name.slice(0, 20);
+          const hasText = sliced.trim().length > 0;
+          const updated = state.players.map((p) =>
+            p.id === id ? { ...p, name: sliced, isCustomName: hasText } : p
+          );
+          return {
+            players: hasText ? resequenceDefaultPlayerNames(updated) : updated,
+          };
+        });
+      },
+
+      finalizePlayerName: (id: string) => {
+        set((state) => {
+          const normalized = state.players.map((p) => {
+            if (p.id !== id) return p;
+            const trimmed = p.name.trim();
+            return trimmed
+              ? { ...p, name: trimmed, isCustomName: true }
+              : { ...p, name: '', isCustomName: false };
+          });
+          return {
+            players: resequenceDefaultPlayerNames(normalized),
+          };
+        });
       },
 
       updateSettings: (partial: Partial<RoomSettings>) => {
@@ -131,10 +156,12 @@ export const useLocalGame = create<LocalGameState>()(
         const state = get();
         if (state.players.length < 3) return;
 
-        const cleanPlayers = state.players.map((p, idx) => ({
-          ...p,
-          name: p.name.trim() || `Player ${idx + 1}`,
-        }));
+        const cleanPlayers = resequenceDefaultPlayerNames(
+          state.players.map((p) => ({
+            ...p,
+            name: p.name.trim(),
+          }))
+        );
 
         const validSettings = validateSettings(state.settings, cleanPlayers.length);
         const wordPair = selectWordPair(

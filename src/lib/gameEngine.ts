@@ -362,3 +362,45 @@ export function pickNextAvatarColor(existingPlayers: Player[]): string {
   const available = AVATAR_COLORS.find((color) => !used.has(color));
   return available ?? AVATAR_COLORS[existingPlayers.length % AVATAR_COLORS.length]!;
 }
+
+export function inferIsCustomName(player: Pick<Player, 'name' | 'isCustomName'>): boolean {
+  if (typeof player.isCustomName === 'boolean') {
+    return player.isCustomName;
+  }
+  return !/^Player\s+\d+$/i.test(player.name.trim());
+}
+
+export function resequenceDefaultPlayerNames(players: Player[]): Player[] {
+  const customNamesLower = new Set<string>();
+  const normalized = players.map((p) => {
+    const isCustom = inferIsCustomName(p);
+    const trimmed = p.name.trim();
+    if (isCustom && trimmed) {
+      customNamesLower.add(trimmed.toLowerCase());
+    }
+    return {
+      ...p,
+      isCustomName: isCustom,
+    };
+  });
+
+  let nextNumber = 1;
+  return normalized.map((player) => {
+    if (player.isCustomName && player.name.trim()) {
+      return player;
+    }
+
+    while (customNamesLower.has(`player ${nextNumber}`)) {
+      nextNumber += 1;
+    }
+
+    const defaultName = `Player ${nextNumber}`;
+    nextNumber += 1;
+
+    return {
+      ...player,
+      name: defaultName,
+      isCustomName: false,
+    };
+  });
+}

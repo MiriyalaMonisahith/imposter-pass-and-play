@@ -31,6 +31,7 @@ export interface RoomSettings {
 export interface Player {
   id: string;
   name: string;
+  isCustomName?: boolean;
   avatarColor: string;
   isHost: boolean;
   isConnected: boolean;

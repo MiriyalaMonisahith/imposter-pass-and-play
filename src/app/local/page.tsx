@@ -70,6 +70,7 @@ export default function LocalGamePage() {
     addPlayer,
     removePlayer,
     updatePlayerName,
+    finalizePlayerName,
     updateSettings,
     startRound,
     markPlayerPeeked,
@@ -165,7 +166,7 @@ export default function LocalGamePage() {
 
   const handleAddPlayer = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPlayerName.trim()) return;
+    if (players.length >= 12) return;
     playSound('tick');
     addPlayer(newPlayerName);
     setNewPlayerName('');
@@ -412,13 +413,13 @@ export default function LocalGamePage() {
                       type="text"
                       value={newPlayerName}
                       onChange={(e) => setNewPlayerName(e.target.value)}
-                      placeholder="Add player name..."
+                      placeholder="Name (or leave blank for Player N)"
                       maxLength={20}
                       className="h-11 min-w-0 flex-1 rounded-xl border border-purple-300/20 bg-[#0F051E]/85 px-3 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
                     />
                     <button
                       type="submit"
-                      disabled={!newPlayerName.trim() || players.length >= 12}
+                      disabled={players.length >= 12}
                       className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-purple-500 px-3.5 text-sm font-bold text-white disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" />
@@ -443,9 +444,11 @@ export default function LocalGamePage() {
                           type="text"
                           value={player.name}
                           onChange={(e) => updatePlayerName(player.id, e.target.value)}
-                          maxLength={16}
+                          onBlur={() => finalizePlayerName(player.id)}
+                          placeholder="Default name"
+                          maxLength={20}
                           aria-label={`Player ${index + 1} name`}
-                          className="h-8 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-xs font-semibold text-white focus:border-purple-300/30 focus:bg-[#0F051E]/75 focus:outline-none"
+                          className="h-8 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-xs font-semibold text-white placeholder:text-slate-500 focus:border-purple-300/30 focus:bg-[#0F051E]/75 focus:outline-none"
                         />
 
                         {player.score > 0 && (
