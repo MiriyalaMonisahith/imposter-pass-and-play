@@ -61,7 +61,11 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig (hasEnvSigning || hasLocalSigning) ? signingConfigs.release : signingConfigs.debug
+            if (hasEnvSigning || hasLocalSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
         }
     }
 }
