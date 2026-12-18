@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.env
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+android/app/build
+android/app/release
+android/app/keystore.properties
+*.jks
+*.keystore
+*.p12
+

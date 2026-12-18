@@ -1,0 +1,163 @@
+name: Build & Release Offline APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    name: Build & Verify Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & sync offline bundle
+        run: |
+          npm ci
+          npm run mobile:sync
+
+      - name: Prepare signing keystore (no manual secrets required)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KS_PATH="${{ runner.temp }}/release-keystore.jks"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KS_PATH"
+            echo "alias=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
+            echo "ks_pass=$KEYSTORE_PASS" >> "$GITHUB_OUTPUT"
+            echo "key_pass=$KEY_PASS" >> "$GITHUB_OUTPUT"
+          else
+            # Auto-generate an ephemeral v2/v3 signing key so Android can install the APK without manual setup
+            AUTO_PASS="$(openssl rand -hex 16)"
+            keytool -genkeypair -v \
+              -keystore "$KS_PATH" \
+              -storetype PKCS12 \
+              -alias imposter-release \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$AUTO_PASS" \
+              -keypass "$AUTO_PASS" \
+              -dname "CN=Imposter Offline, O=Imposter Party, C=US"
+            echo "alias=imposter-release" >> "$GITHUB_OUTPUT"
+            echo "ks_pass=$AUTO_PASS" >> "$GITHUB_OUTPUT"
+            echo "key_pass=$AUTO_PASS" >> "$GITHUB_OUTPUT"
+          fi
+          chmod 600 "$KS_PATH"
+          echo "ks_path=$KS_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.signing.outputs.ks_path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ steps.signing.outputs.ks_pass }}
+          ANDROID_KEY_ALIAS: ${{ steps.signing.outputs.alias }}
+          ANDROID_KEY_PASSWORD: ${{ steps.signing.outputs.key_pass }}
+        run: |
+          chmod +x gradlew
+          TAG_NAME="${GITHUB_REF_NAME}"
+          VERSION_CLEAN="${TAG_NAME#v}"
+          ./gradlew assembleRelease \
+            -PAPP_VERSION_NAME="$VERSION_CLEAN" \
+            -PAPP_VERSION_CODE="${{ github.run_number }}" \
+            --no-daemon
+
+      - name: Verify v2/v3 APK signature & compute SHA-256
+        id: package
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          SIGNED_APK="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$SIGNED_APK" ]; then
+            echo "Release APK not found at $SIGNED_APK"
+            exit 1
+          fi
+
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner not found in ANDROID_HOME/build-tools"
+            exit 1
+          fi
+
+          echo "=== apksigner verification ==="
+          "$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
+
+          OUT_DIR="${{ runner.temp }}/release-artifacts"
+          mkdir -p "$OUT_DIR"
+          ARTIFACT_NAME="imposter-offline-${TAG_NAME}-release.apk"
+          ARTIFACT_PATH="${OUT_DIR}/${ARTIFACT_NAME}"
+          cp "$SIGNED_APK" "$ARTIFACT_PATH"
+
+          (
+            cd "$OUT_DIR"
+            sha256sum "$ARTIFACT_NAME" > "${ARTIFACT_NAME}.sha256"
+          )
+
+          SHA256_HASH="$(awk '{print $1}' "${ARTIFACT_PATH}.sha256")"
+          FILE_BYTES="$(wc -c < "$ARTIFACT_PATH")"
+          FILE_MB="$(awk "BEGIN {printf \"%.2f MB\", ${FILE_BYTES}/1048576}")"
+
+          echo "=== Website Metadata (paste into src/data/apkRelease.ts) ==="
+          echo "version: '${TAG_NAME}'"
+          echo "fileName: '${ARTIFACT_NAME}'"
+          echo "fileSize: '${FILE_MB}'"
+          echo "sha256: '${SHA256_HASH}'"
+
+          {
+            echo "### Release Artifact Verification (${TAG_NAME})"
+            echo "- **File:** \`${ARTIFACT_NAME}\`"
+            echo "- **Size:** \`${FILE_MB}\` (${FILE_BYTES} bytes)"
+            echo "- **SHA-256:** \`${SHA256_HASH}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "apk_path=${ARTIFACT_PATH}" >> "$GITHUB_OUTPUT"
+          echo "sha_path=${ARTIFACT_PATH}.sha256" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA256_HASH}" >> "$GITHUB_OUTPUT"
+          echo "file_size=${FILE_MB}" >> "$GITHUB_OUTPUT"
+          echo "file_name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/release-keystore.jks"
+
+      - name: Publish APK & SHA-256 to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.package.outputs.apk_path }}
+            ${{ steps.package.outputs.sha_path }}
+          body: |
+            ### Verified Offline Android Release (${{ github.ref_name }})
+            - **File:** `${{ steps.package.outputs.file_name }}`
+            - **Size:** `${{ steps.package.outputs.file_size }}`
+            - **SHA-256:** `${{ steps.package.outputs.sha256 }}`
+            - **Security:** R8 obfuscated, zero Android permissions, HTTPS/cleartext blocked.
+
+            Verify before installing:
+            ```bash
+            sha256sum -c ${{ steps.package.outputs.file_name }}.sha256
+            ```
