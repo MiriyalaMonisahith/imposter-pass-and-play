@@ -10,14 +10,20 @@ export const metadata: Metadata = {
     '100% offline Pass & Play social deduction party game. Zero internet, zero tracking, instant party fun.',
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  viewportFit: 'cover',
-  themeColor: '#0F051E',
-};
+export const viewport: Viewport = isNativeApk
+  ? {
+      width: 'device-width',
+      initialScale: 1,
+      maximumScale: 1,
+      userScalable: false,
+      viewportFit: 'cover',
+      themeColor: '#0F051E',
+    }
+  : {
+      width: 'device-width',
+      initialScale: 1,
+      themeColor: '#0F051E',
+    };
 
 export default function RootLayout({
   children,
@@ -31,10 +37,10 @@ export default function RootLayout({
       data-native-game={isNativeApk ? 'true' : 'false'}
     >
       <body
-        className={`party-bg font-sans text-white antialiased selection:bg-cyan-500/30 selection:text-white ${
+        className={`party-bg font-sans text-white antialiased selection:bg-purple-500/30 selection:text-white ${
           isNativeApk
             ? 'h-[100dvh] w-[100vw] overflow-hidden'
-            : 'min-h-[100dvh]'
+            : 'min-h-[100dvh] overflow-y-auto'
         }`}
       >
         {isNativeApk ? (

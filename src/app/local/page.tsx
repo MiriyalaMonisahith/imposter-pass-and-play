@@ -37,9 +37,11 @@ declare global {
   }
 }
 
+const isNativeApkBuild = process.env.NEXT_PUBLIC_NATIVE_APK === '1';
+
 export default function LocalGamePage() {
   const [hydrated, setHydrated] = useState(false);
-  const [showCover, setShowCover] = useState(true);
+  const [showCover, setShowCover] = useState(isNativeApkBuild);
   const [newPlayerName, setNewPlayerName] = useState('');
   const [lobbyTab, setLobbyTab] = useState<'players' | 'rules'>('players');
   const [customModalOpen, setCustomModalOpen] = useState(false);
@@ -96,7 +98,7 @@ export default function LocalGamePage() {
         setRulesOpen(false);
         return;
       }
-      if (showCover) {
+      if (showCover && isNativeApkBuild) {
         setPauseOpen((prev) => !prev);
         return;
       }
@@ -141,7 +143,7 @@ export default function LocalGamePage() {
     }
   };
 
-  if (showCover) {
+  if (showCover && isNativeApkBuild) {
     return (
       <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-3xl bg-[#0F051E] p-5">
         {/* Top utility controls */}
@@ -231,8 +233,14 @@ export default function LocalGamePage() {
   }
 
   return (
-    <div className="flex h-full w-full flex-col justify-between gap-2.5 overflow-hidden">
-      {/* Compact Native Game HUD Bar */}
+    <div
+      className={
+        isNativeApkBuild
+          ? 'flex h-full w-full flex-col justify-between gap-2.5 overflow-hidden'
+          : 'flex w-full flex-col gap-5 pb-10'
+      }
+    >
+      {/* Compact Game Bar */}
       <div className="glass-card flex h-12 shrink-0 items-center justify-between rounded-2xl px-3">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 via-fuchsia-500 to-violet-600 p-[1px]">
@@ -283,43 +291,57 @@ export default function LocalGamePage() {
         </div>
       </div>
 
-      {/* Main Locked Game Viewport */}
-      <div className="min-h-0 flex-1 overflow-hidden">
+      {/* Main Game Viewport */}
+      <div className={isNativeApkBuild ? 'min-h-0 flex-1 overflow-hidden' : 'w-full'}>
         {phase === 'LOBBY' && (
-          <div className="flex h-full flex-col justify-between gap-2.5 overflow-hidden">
-            {/* Mobile Tab Switcher (keeps 12 players + all rules within 100dvh with zero scrolling) */}
-            <div className="grid shrink-0 grid-cols-2 gap-2 rounded-2xl border border-purple-300/15 bg-[#1B0A36]/85 p-1 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setLobbyTab('players')}
-                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
-                  lobbyTab === 'players'
-                    ? 'bg-purple-500/25 text-purple-200'
-                    : 'text-slate-400'
-                }`}
-              >
-                <Users className="h-4 w-4" />
-                Players ({players.length}/12)
-              </button>
-              <button
-                type="button"
-                onClick={() => setLobbyTab('rules')}
-                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
-                  lobbyTab === 'rules'
-                    ? 'bg-fuchsia-500/25 text-fuchsia-200'
-                    : 'text-slate-400'
-                }`}
-              >
-                <Settings2 className="h-4 w-4" />
-                Rules &amp; Deck
-              </button>
-            </div>
+          <div
+            className={
+              isNativeApkBuild
+                ? 'flex h-full flex-col justify-between gap-2.5 overflow-hidden'
+                : 'flex flex-col gap-5'
+            }
+          >
+            {/* Mobile Tab Switcher (APK only so 12 players + all rules fit within 100dvh with zero scroll) */}
+            {isNativeApkBuild && (
+              <div className="grid shrink-0 grid-cols-2 gap-2 rounded-2xl border border-purple-300/15 bg-[#1B0A36]/85 p-1 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setLobbyTab('players')}
+                  className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+                    lobbyTab === 'players'
+                      ? 'bg-purple-500/25 text-purple-200'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  <Users className="h-4 w-4" />
+                  Players ({players.length}/12)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLobbyTab('rules')}
+                  className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
+                    lobbyTab === 'rules'
+                      ? 'bg-fuchsia-500/25 text-fuchsia-200'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  <Settings2 className="h-4 w-4" />
+                  Rules &amp; Deck
+                </button>
+              </div>
+            )}
 
-            <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
+            <div
+              className={
+                isNativeApkBuild
+                  ? 'grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-12'
+                  : 'grid grid-cols-1 gap-5 lg:grid-cols-12'
+              }
+            >
               {/* Players Roster */}
               <section
                 className={`glass-card flex-col justify-between rounded-3xl p-4 lg:col-span-6 lg:flex ${
-                  lobbyTab === 'players' ? 'flex h-full' : 'hidden'
+                  !isNativeApkBuild || lobbyTab === 'players' ? 'flex h-full' : 'hidden'
                 }`}
               >
                 <div className="space-y-3">
@@ -411,7 +433,7 @@ export default function LocalGamePage() {
               {/* Settings Panel */}
               <section
                 className={`glass-card flex-col justify-between rounded-3xl p-4 lg:col-span-6 lg:flex ${
-                  lobbyTab === 'rules' ? 'flex h-full' : 'hidden'
+                  !isNativeApkBuild || lobbyTab === 'rules' ? 'flex h-full' : 'hidden'
                 }`}
               >
                 <div className="space-y-3">
@@ -749,25 +771,29 @@ export default function LocalGamePage() {
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  setPauseOpen(false);
-                  setShowCover(true);
-                }}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 text-sm font-bold text-purple-200"
-              >
-                Title Cover
-              </button>
+              {isNativeApkBuild && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPauseOpen(false);
+                      setShowCover(true);
+                    }}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 text-sm font-bold text-purple-200"
+                  >
+                    Title Cover
+                  </button>
 
-              <button
-                type="button"
-                onClick={handleExitApp}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/15 text-sm font-bold text-rose-300"
-              >
-                <LogOut className="h-4 w-4" />
-                Exit Game
-              </button>
+                  <button
+                    type="button"
+                    onClick={handleExitApp}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/15 text-sm font-bold text-rose-300"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Exit Game
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

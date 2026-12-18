@@ -8,8 +8,14 @@
     background-color: #0F051E;
     color: #ffffff;
     overflow-x: hidden;
-    overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html[data-native-game='false'],
+  html[data-native-game='false'] body {
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    touch-action: auto;
   }
 
   html[data-native-game='true'],
