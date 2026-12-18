@@ -13,11 +13,11 @@ export interface ApkReleaseMetadata {
 export const APK_RELEASE: ApkReleaseMetadata = {
   owner: 'MiriyalaMonisahith',
   repo: 'imposter-pass-and-play',
-  version: 'v1.0.2',
-  fileName: 'imposter-offline-v1.0.2-release.apk',
-  fileSize: '1.74 MB',
+  version: 'v1.0.3',
+  fileName: 'imposter-offline-v1.0.3-release.apk',
+  fileSize: '6.00 MB',
   minAndroid: 'Android 12+ (API 31)',
-  sha256: '5ecd6072bb89cef1487ff38c10cf7172b8f8541f28d01282babc291f17fb1aa5',
+  sha256: 'a4d2a0870c78b52163d1fb738bd7bf5d440b646891ca7a074c18e8c529adb5e8',
 };
 
 const GITHUB_RELEASE_ASSET_PATTERN =
