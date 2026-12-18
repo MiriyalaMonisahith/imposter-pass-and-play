@@ -107,6 +107,7 @@ export function ApkDownloadCard() {
         {downloadUrl ? (
           <a
             href={downloadUrl}
+            download={APK_RELEASE.fileName}
             rel="noopener noreferrer"
             className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-6 font-sans text-base font-bold text-slate-950 transition hover:brightness-110"
           >
