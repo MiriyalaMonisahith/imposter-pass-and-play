@@ -20,15 +20,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: '#020228',
-        surface: '#0a192f',
+        canvas: '#0F051E',
+        surface: '#1B0A36',
         civilian: {
           DEFAULT: '#10b981',
-          accent: '#06b6d4',
+          accent: '#22d3ee',
         },
         imposter: {
-          DEFAULT: '#f43f5e',
-          accent: '#f59e0b',
+          DEFAULT: '#d946ef',
+          accent: '#a855f7',
         },
       },
       fontFamily: {
@@ -37,9 +37,9 @@ const config: Config = {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        glowCivilian: '0 0 32px -8px rgba(16, 185, 129, 0.45)',
-        glowImposter: '0 0 32px -8px rgba(244, 63, 94, 0.45)',
-        glowCyan: '0 0 32px -8px rgba(6, 182, 212, 0.4)',
+        glowCivilian: '0 0 32px -8px rgba(34, 211, 238, 0.45)',
+        glowImposter: '0 0 34px -6px rgba(192, 132, 252, 0.55)',
+        glowCyan: '0 0 32px -8px rgba(168, 85, 247, 0.48)',
       },
     },
   },

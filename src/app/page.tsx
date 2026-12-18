@@ -45,14 +45,14 @@ export default function HomePage() {
         transition={{ duration: 0.3 }}
         className="text-center sm:pt-3"
       >
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-purple-200">
           <WifiOff className="h-3.5 w-3.5" />
           <span>100% Offline • Zero Permissions • 3–12 Players</span>
         </div>
 
         <h1 className="font-sans text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
           Find the{' '}
-          <span className="bg-gradient-to-r from-rose-400 via-amber-300 to-rose-500 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
             Imposter
           </span>{' '}
           Among You.
@@ -69,13 +69,13 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.06 }}
-        className="glass-card mx-auto max-w-2xl rounded-3xl border-emerald-500/30 p-6 shadow-glowCivilian sm:p-7"
+        className="glass-card mx-auto max-w-2xl rounded-3xl border-purple-400/35 p-6 shadow-glowImposter sm:p-7"
       >
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-500/20 text-purple-300">
             <Smartphone className="h-6 w-6" />
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-xs font-bold text-purple-200">
             <Lock className="h-3 w-3" />
             Private &amp; Local
           </span>
@@ -102,7 +102,7 @@ export default function HomePage() {
           <Link
             href="/local"
             onClick={() => playSound('flip')}
-            className="flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 font-sans text-base font-bold text-slate-950 transition hover:brightness-110"
+            className="flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 px-6 font-sans text-base font-bold text-white shadow-glowImposter transition hover:brightness-110"
           >
             <span>Start Game</span>
             <ArrowRight className="h-5 w-5" />

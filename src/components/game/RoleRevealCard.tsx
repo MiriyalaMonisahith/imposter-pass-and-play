@@ -55,7 +55,7 @@ export function RoleRevealCard({
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center">
       {/* Player identity header */}
-      <div className="mb-4 flex items-center gap-3 rounded-full border border-white/10 bg-[#0a192f]/90 px-4 py-2">
+      <div className="mb-4 flex items-center gap-3 rounded-full border border-purple-300/15 bg-[#1B0A36]/90 px-4 py-2">
         <span
           className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-slate-950"
           style={{ backgroundColor: avatarColor }}
@@ -114,7 +114,7 @@ export function RoleRevealCard({
               <motion.div
                 animate={{ scale: [1, 1.05, 1] }}
                 transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                className="mb-4 flex h-20 w-20 items-center justify-center rounded-3xl border border-cyan-400/30 bg-cyan-500/10 text-cyan-400 shadow-glowCyan"
+                className="mb-4 flex h-20 w-20 items-center justify-center rounded-3xl border border-purple-400/40 bg-purple-500/15 text-purple-300 shadow-glowImposter"
               >
                 <Fingerprint className="h-10 w-10" />
               </motion.div>
@@ -137,8 +137,8 @@ export function RoleRevealCard({
             style={{ transform: 'rotateY(180deg)' }}
             className={`backface-hidden absolute inset-0 flex flex-col items-center justify-between rounded-3xl border p-6 text-center shadow-2xl backdrop-blur-md ${
               isBlindImposter
-                ? 'border-rose-500/45 bg-gradient-to-b from-[#1e0a1a]/95 to-[#0a192f]/95 shadow-glowImposter'
-                : 'border-emerald-500/45 bg-gradient-to-b from-[#062425]/95 to-[#0a192f]/95 shadow-glowCivilian'
+                ? 'border-fuchsia-500/50 bg-gradient-to-b from-[#2e093d]/95 to-[#1B0A36]/95 shadow-glowImposter'
+                : 'border-cyan-400/45 bg-gradient-to-b from-[#0b2a3b]/95 to-[#1B0A36]/95 shadow-glowCivilian'
             }`}
           >
             <div className="flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wider">
@@ -193,7 +193,7 @@ export function RoleRevealCard({
           type="button"
           disabled={!hasPeeked || isPeeking}
           onClick={onContinue}
-          className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 font-display text-base font-bold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 px-5 font-display text-base font-bold text-white shadow-glowImposter transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {hasPeeked ? continueLabel : 'Hold card above to peek first'}
         </button>

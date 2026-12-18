@@ -103,7 +103,7 @@ export function VotingGrid({
                 playSound('alert');
                 onFinalizeVotes();
               }}
-              className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 px-6 text-base font-bold text-slate-950 shadow-glowImposter"
+              className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-rose-500 px-6 text-base font-bold text-white shadow-glowImposter"
             >
               <Vote className="h-5 w-5" />
               Reveal Vote Verdict
@@ -154,7 +154,7 @@ export function VotingGrid({
                 setIsBallotRevealed(true);
                 playSound('flip');
               }}
-              className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 text-base font-bold text-slate-950"
+              className="mt-5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 to-fuchsia-500 px-5 text-base font-bold text-white shadow-glowImposter"
             >
               <EyeOff className="h-5 w-5" />
               I&apos;m {activeVoter.name} — Vote Privately
@@ -193,8 +193,8 @@ export function VotingGrid({
                     isSelf
                       ? 'cursor-not-allowed border-white/5 bg-white/[0.02] opacity-35'
                       : isSelected
-                        ? 'border-rose-400 bg-rose-500/20 shadow-glowImposter'
-                        : 'border-white/10 bg-[#0a192f]/80'
+                        ? 'border-fuchsia-400 bg-fuchsia-500/20 shadow-glowImposter'
+                        : 'border-purple-300/15 bg-[#1B0A36]/80'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2">
@@ -232,7 +232,7 @@ export function VotingGrid({
               setIsBallotRevealed(false);
               setLocalVoterIndex((idx) => idx + 1);
             }}
-            className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 px-6 text-base font-bold text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-rose-500 px-6 text-base font-bold text-white shadow-glowImposter disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Lock className="h-5 w-5" />
             Lock Secret Vote &amp; Conceal
@@ -277,8 +277,8 @@ export function VotingGrid({
                 onClick={() => setSelectedId(suspect.id)}
                 className={`flex min-h-[52px] items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
                   isSelected
-                    ? 'border-rose-400 bg-rose-500/20 shadow-glowImposter'
-                    : 'border-white/10 bg-[#0a192f]/80'
+                    ? 'border-fuchsia-400 bg-fuchsia-500/20 shadow-glowImposter'
+                    : 'border-purple-300/15 bg-[#1B0A36]/80'
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-2">
@@ -326,7 +326,7 @@ export function VotingGrid({
               playSound('lock');
               onGroupConsensusVote?.(selectedId);
             }}
-            className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 px-3 text-sm font-bold text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-[50px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-rose-500 px-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ShieldAlert className="h-4 w-4" />
             Accuse Player
@@ -364,7 +364,7 @@ export function VotingGrid({
               disabled={isSelf || hasOnlineVoted}
               onClick={() => setSelectedId(suspect.id)}
               className={`flex min-h-[52px] items-center justify-between rounded-xl border px-3 py-2 text-left ${
-                isSelected ? 'border-rose-400 bg-rose-500/20' : 'border-white/10 bg-[#0a192f]/80'
+                isSelected ? 'border-fuchsia-400 bg-fuchsia-500/20' : 'border-purple-300/15 bg-[#1B0A36]/80'
               } disabled:opacity-45`}
             >
               <span className="truncate text-xs font-bold text-white">{suspect.name}</span>

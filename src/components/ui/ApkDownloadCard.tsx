@@ -26,7 +26,7 @@ export function ApkDownloadCard() {
   };
 
   return (
-    <section className="glass-card mx-auto max-w-2xl rounded-3xl border-cyan-500/30 p-6 shadow-glowCyan sm:p-7">
+    <section className="glass-card mx-auto max-w-2xl rounded-3xl border-purple-400/35 p-6 shadow-glowCyan sm:p-7">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-400">
@@ -71,7 +71,7 @@ export function ApkDownloadCard() {
       </div>
 
       {/* SHA-256 Checksum Box */}
-      <div className="mt-4 rounded-2xl border border-white/10 bg-[#020228]/80 p-3.5">
+      <div className="mt-4 rounded-2xl border border-purple-300/15 bg-[#0F051E]/85 p-3.5">
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Official SHA-256 Checksum
@@ -109,7 +109,7 @@ export function ApkDownloadCard() {
             href={downloadUrl}
             download={APK_RELEASE.fileName}
             rel="noopener noreferrer"
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-6 font-sans text-base font-bold text-slate-950 transition hover:brightness-110"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 px-6 font-sans text-base font-bold text-white shadow-glowImposter transition hover:brightness-110"
           >
             <Download className="h-5 w-5" />
             <span>Download Official APK ({APK_RELEASE.version})</span>

@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    background-color: #020228;
+    background-color: #0F051E;
     color: #ffffff;
     overflow-x: hidden;
     overscroll-behavior: none;
@@ -42,16 +42,16 @@
 }
 
 .party-bg {
-  background-color: #020228;
+  background-color: #0F051E;
   background-image:
-    radial-gradient(circle at 12% 14%, rgba(6, 182, 212, 0.14) 0%, transparent 42%),
-    radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.13) 0%, transparent 40%),
-    radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.1) 0%, transparent 46%);
+    radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 14% 72%, rgba(126, 34, 206, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 86% 78%, rgba(217, 70, 239, 0.14) 0%, transparent 44%);
 }
 
 .glass-card {
-  background: rgba(10, 25, 47, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(27, 10, 54, 0.88);
+  border: 1px solid rgba(216, 180, 254, 0.16);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }

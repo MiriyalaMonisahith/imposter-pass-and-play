@@ -126,13 +126,13 @@ export function ScoreboardView({
 
       {/* Tabbed Breakdown (fits 12 players cleanly without scrolling) */}
       <div className="glass-card flex flex-1 flex-col justify-between rounded-3xl p-4">
-        <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#020228]/60 p-1">
+        <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-purple-300/15 bg-[#0F051E]/70 p-1">
           <button
             type="button"
             onClick={() => setActiveTab('scores')}
             className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
               activeTab === 'scores'
-                ? 'bg-cyan-500/20 text-cyan-300'
+                ? 'bg-purple-500/25 text-purple-200'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -144,7 +144,7 @@ export function ScoreboardView({
             onClick={() => setActiveTab('identities')}
             className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
               activeTab === 'identities'
-                ? 'bg-rose-500/20 text-rose-300'
+                ? 'bg-fuchsia-500/25 text-fuchsia-200'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -239,7 +239,7 @@ export function ScoreboardView({
               playSound('flip');
               onPlayNextRound();
             }}
-            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-sm font-bold text-slate-950 shadow-glowCivilian"
+            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 px-4 text-sm font-bold text-white shadow-glowImposter"
           >
             <Play className="h-4 w-4 fill-current" />
             Next Round

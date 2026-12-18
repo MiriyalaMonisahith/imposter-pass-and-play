@@ -50,11 +50,11 @@ export function RulesDrawer({ isOpen, onClose }: RulesDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="relative z-10 flex h-[100dvh] w-full max-w-md flex-col overflow-hidden border-l border-white/10 bg-[#071126] text-white shadow-2xl"
+            className="relative z-10 flex h-[100dvh] w-full max-w-md flex-col overflow-hidden border-l border-purple-300/15 bg-[#140729] text-white shadow-2xl"
           >
             <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-400">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/20 text-purple-300">
                   <BookOpen className="h-5 w-5" />
                 </div>
                 <div>
@@ -177,14 +177,14 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#020228]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-purple-300/15 bg-[#0F051E]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
           <Link
             href="/"
             className="flex items-center gap-2.5 rounded-xl py-1 pr-2 transition hover:opacity-90"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-rose-500 p-[1px]">
-              <div className="flex h-full w-full items-center justify-center rounded-[11px] bg-[#0a192f]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 via-fuchsia-500 to-violet-600 p-[1px]">
+              <div className="flex h-full w-full items-center justify-center rounded-[11px] bg-[#1B0A36]">
                 <span className="font-display text-sm font-black tracking-tight text-white">
                   IM
                 </span>
@@ -194,7 +194,7 @@ export function AppHeader() {
               <span className="font-display text-lg font-extrabold tracking-tight text-white">
                 IMPOSTER
               </span>
-              <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-cyan-400">
+              <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-purple-300">
                 Party Deduction
               </span>
             </div>
@@ -205,21 +205,21 @@ export function AppHeader() {
               type="button"
               onClick={toggleMute}
               aria-label={isMuted ? 'Unmute sound effects' : 'Mute sound effects'}
-              className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-[#0a192f]/90 text-slate-200 transition hover:border-white/25 hover:bg-[#0f2442]"
+              className="flex h-12 w-12 items-center justify-center rounded-xl border border-purple-300/15 bg-[#1B0A36]/90 text-slate-200 transition hover:border-purple-300/35 hover:bg-[#27104d]"
             >
               {isMuted ? (
                 <VolumeX className="h-5 w-5 text-slate-400" />
               ) : (
-                <Volume2 className="h-5 w-5 text-emerald-400" />
+                <Volume2 className="h-5 w-5 text-purple-300" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => setRulesOpen(true)}
-              className="flex h-12 items-center gap-2 rounded-xl border border-white/10 bg-[#0a192f]/90 px-3.5 text-sm font-semibold text-white transition hover:border-cyan-400/40 hover:bg-[#0f2442]"
+              className="flex h-12 items-center gap-2 rounded-xl border border-purple-300/15 bg-[#1B0A36]/90 px-3.5 text-sm font-semibold text-white transition hover:border-purple-400/50 hover:bg-[#27104d]"
             >
-              <HelpCircle className="h-4 w-4 text-cyan-400" />
+              <HelpCircle className="h-4 w-4 text-purple-300" />
               <span>Rules</span>
             </button>
           </div>

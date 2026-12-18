@@ -93,7 +93,7 @@ export function QrInviteModal({ isOpen, onClose, roomCode }: QrInviteModalProps)
                 size={188}
                 level="M"
                 bgColor="#ffffff"
-                fgColor="#020228"
+                fgColor="#0F051E"
               />
             </div>
 

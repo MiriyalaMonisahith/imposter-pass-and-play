@@ -145,7 +145,7 @@ export function CustomWordModal({ isOpen, onClose, onWordsChange }: CustomWordMo
                   onChange={(e) => setCivilianWord(e.target.value)}
                   placeholder="e.g. Bubble Tea"
                   maxLength={40}
-                  className="h-12 w-full rounded-xl border border-white/15 bg-[#020228]/70 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                  className="h-12 w-full rounded-xl border border-purple-300/20 bg-[#0F051E]/80 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
                 />
               </div>
 
@@ -160,7 +160,7 @@ export function CustomWordModal({ isOpen, onClose, onWordsChange }: CustomWordMo
                   onChange={(e) => setDecoyWord(e.target.value)}
                   placeholder="e.g. Iced Coffee"
                   maxLength={40}
-                  className="h-12 w-full rounded-xl border border-white/15 bg-[#020228]/70 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                  className="h-12 w-full rounded-xl border border-purple-300/20 bg-[#0F051E]/80 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-fuchsia-400 focus:outline-none"
                 />
               </div>
 
@@ -168,7 +168,7 @@ export function CustomWordModal({ isOpen, onClose, onWordsChange }: CustomWordMo
 
               <button
                 type="submit"
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-sm font-bold text-slate-950 transition hover:brightness-110"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 px-4 text-sm font-bold text-white transition hover:brightness-110"
               >
                 <Plus className="h-4 w-4" />
                 Add Word Pair

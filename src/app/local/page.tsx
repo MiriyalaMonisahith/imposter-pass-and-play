@@ -192,7 +192,7 @@ export default function LocalGamePage() {
               playSound('flip');
               setShowCover(false);
             }}
-            className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-cyan-400 px-6 text-lg font-black tracking-wide text-slate-950 shadow-[0_0_32px_-6px_rgba(192,132,252,0.65)] transition active:scale-[0.98]"
+            className="flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 px-6 text-lg font-black tracking-wide text-white shadow-[0_0_32px_-6px_rgba(192,132,252,0.7)] transition active:scale-[0.98]"
           >
             <Play className="h-5 w-5 fill-current" />
             <span>{phase !== 'LOBBY' ? 'RESUME GAME' : 'TAP TO PLAY'}</span>
@@ -207,7 +207,7 @@ export default function LocalGamePage() {
                 <button
                   type="button"
                   onClick={() => setPauseOpen(false)}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-sm font-bold text-slate-950"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 text-sm font-bold text-white"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   Stay
@@ -235,14 +235,14 @@ export default function LocalGamePage() {
       {/* Compact Native Game HUD Bar */}
       <div className="glass-card flex h-12 shrink-0 items-center justify-between rounded-2xl px-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-rose-500 p-[1px]">
-            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#0a192f]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 via-fuchsia-500 to-violet-600 p-[1px]">
+            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#1B0A36]">
               <span className="text-[11px] font-black text-white">IM</span>
             </div>
           </div>
           <div className="leading-tight">
             <span className="text-sm font-extrabold tracking-tight text-white">IMPOSTER</span>
-            <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-300">
+            <span className="ml-2 rounded-full bg-purple-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-purple-200">
               {phase === 'LOBBY' ? 'Setup' : `Round ${roundNumber}`}
             </span>
           </div>
@@ -288,13 +288,13 @@ export default function LocalGamePage() {
         {phase === 'LOBBY' && (
           <div className="flex h-full flex-col justify-between gap-2.5 overflow-hidden">
             {/* Mobile Tab Switcher (keeps 12 players + all rules within 100dvh with zero scrolling) */}
-            <div className="grid shrink-0 grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#0a192f]/80 p-1 lg:hidden">
+            <div className="grid shrink-0 grid-cols-2 gap-2 rounded-2xl border border-purple-300/15 bg-[#1B0A36]/85 p-1 lg:hidden">
               <button
                 type="button"
                 onClick={() => setLobbyTab('players')}
                 className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
                   lobbyTab === 'players'
-                    ? 'bg-emerald-500/20 text-emerald-300'
+                    ? 'bg-purple-500/25 text-purple-200'
                     : 'text-slate-400'
                 }`}
               >
@@ -306,7 +306,7 @@ export default function LocalGamePage() {
                 onClick={() => setLobbyTab('rules')}
                 className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition ${
                   lobbyTab === 'rules'
-                    ? 'bg-cyan-500/20 text-cyan-300'
+                    ? 'bg-fuchsia-500/25 text-fuchsia-200'
                     : 'text-slate-400'
                 }`}
               >
@@ -349,12 +349,12 @@ export default function LocalGamePage() {
                       onChange={(e) => setNewPlayerName(e.target.value)}
                       placeholder="Add player name..."
                       maxLength={20}
-                      className="h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-[#020228]/75 px-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                      className="h-11 min-w-0 flex-1 rounded-xl border border-purple-300/20 bg-[#0F051E]/85 px-3 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={!newPlayerName.trim() || players.length >= 12}
-                      className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-cyan-500 px-3.5 text-sm font-bold text-slate-950 disabled:opacity-40"
+                      className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-purple-500 px-3.5 text-sm font-bold text-white disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" />
                       Add
@@ -380,7 +380,7 @@ export default function LocalGamePage() {
                           onChange={(e) => updatePlayerName(player.id, e.target.value)}
                           maxLength={16}
                           aria-label={`Player ${index + 1} name`}
-                          className="h-8 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-xs font-semibold text-white focus:border-white/20 focus:bg-[#020228]/60 focus:outline-none"
+                          className="h-8 min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 text-xs font-semibold text-white focus:border-purple-300/30 focus:bg-[#0F051E]/75 focus:outline-none"
                         />
 
                         {player.score > 0 && (
@@ -498,7 +498,7 @@ export default function LocalGamePage() {
                     <select
                       value={settings.category}
                       onChange={(e) => updateSettings({ category: e.target.value })}
-                      className="h-11 w-full rounded-xl border border-white/15 bg-[#020228]/90 px-3 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none"
+                      className="h-11 w-full rounded-xl border border-purple-300/20 bg-[#0F051E]/90 px-3 text-xs font-semibold text-white focus:border-purple-400 focus:outline-none"
                     >
                       <option value="ALL">All Categories (272 Pairs)</option>
                       <option value="CUSTOM" disabled={customWords.length === 0}>
@@ -524,7 +524,7 @@ export default function LocalGamePage() {
                           onClick={() => updateSettings({ localVoteMode: 'SECRET_PASS' })}
                           className={`min-h-[40px] rounded-xl border px-1.5 text-[11px] font-bold ${
                             settings.localVoteMode === 'SECRET_PASS'
-                              ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                              ? 'border-purple-400 bg-purple-500/25 text-purple-200'
                               : 'border-white/10 bg-white/5 text-slate-300'
                           }`}
                         >
@@ -535,7 +535,7 @@ export default function LocalGamePage() {
                           onClick={() => updateSettings({ localVoteMode: 'GROUP_CONSENSUS' })}
                           className={`min-h-[40px] rounded-xl border px-1.5 text-[11px] font-bold ${
                             settings.localVoteMode === 'GROUP_CONSENSUS'
-                              ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                              ? 'border-purple-400 bg-purple-500/25 text-purple-200'
                               : 'border-white/10 bg-white/5 text-slate-300'
                           }`}
                         >
@@ -588,7 +588,7 @@ export default function LocalGamePage() {
                           onClick={() => updateSettings({ roundDurationSec: sec })}
                           className={`min-h-[38px] rounded-xl border font-mono text-xs font-bold ${
                             settings.roundDurationSec === sec
-                              ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                              ? 'border-purple-400 bg-purple-500/25 text-purple-200'
                               : 'border-white/10 bg-white/5 text-slate-300'
                           }`}
                         >
@@ -606,7 +606,7 @@ export default function LocalGamePage() {
               type="button"
               disabled={players.length < 3}
               onClick={handleStartRound}
-              className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-6 text-base font-bold text-slate-950 shadow-glowCivilian transition hover:brightness-110 disabled:opacity-40"
+              className="flex min-h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 px-6 text-base font-bold text-white shadow-glowImposter transition hover:brightness-110 disabled:opacity-40"
             >
               <Play className="h-5 w-5 fill-current" />
               <span>{roundNumber > 0 ? `Start Round ${roundNumber + 1}` : 'Play Round'}</span>
@@ -715,7 +715,7 @@ export default function LocalGamePage() {
               <button
                 type="button"
                 onClick={() => setPauseOpen(false)}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-sm font-bold text-slate-950"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-violet-500 text-sm font-bold text-white"
               >
                 <Play className="h-4 w-4 fill-current" />
                 Resume

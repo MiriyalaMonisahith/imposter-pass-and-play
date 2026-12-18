@@ -177,11 +177,11 @@ export function ClueRoundView({
                       placeholder={`${activePlayer.name}'s 1-word clue...`}
                       maxLength={28}
                       autoFocus
-                      className="h-12 min-w-0 flex-1 rounded-xl border border-white/15 bg-[#020228]/80 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                      className="h-12 min-w-0 flex-1 rounded-xl border border-purple-300/20 bg-[#0F051E]/85 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-sm font-bold text-slate-950"
+                      className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 px-4 text-sm font-bold text-white"
                     >
                       <Send className="h-4 w-4" />
                       Lock
@@ -206,7 +206,7 @@ export function ClueRoundView({
                       playSound('tick');
                       onAdvanceSpokenTurn();
                     }}
-                    className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-sm font-bold text-slate-950"
+                    className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 px-4 text-sm font-bold text-white"
                   >
                     <span>
                       {currentTurnIndex === orderedPlayers.length - 1 ? 'Done' : 'Next'}
@@ -228,8 +228,8 @@ export function ClueRoundView({
             }}
             className={`flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-bold transition ${
               allTurnsDone
-                ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-slate-950 shadow-glowImposter'
-                : 'border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10'
+                ? 'bg-gradient-to-r from-fuchsia-500 to-rose-500 text-white shadow-glowImposter'
+                : 'border border-purple-300/20 bg-white/5 text-slate-200 hover:bg-white/10'
             }`}
           >
             <Vote className="h-4 w-4" />

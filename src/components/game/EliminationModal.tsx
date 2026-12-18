@@ -57,7 +57,7 @@ export function EliminationModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         className="glass-card w-full overflow-hidden rounded-3xl border-rose-500/40 shadow-glowImposter"
       >
-        <div className="border-b border-rose-500/25 bg-gradient-to-r from-rose-500/20 via-amber-500/15 to-rose-500/20 px-5 py-4 text-center">
+        <div className="border-b border-purple-400/25 bg-gradient-to-r from-purple-500/25 via-fuchsia-500/15 to-rose-500/20 px-5 py-4 text-center">
           <div className="mx-auto mb-1.5 flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-400/40 bg-rose-500/20 text-rose-400">
             <Skull className="h-7 w-7" />
           </div>
@@ -146,7 +146,7 @@ export function EliminationModal({
                 placeholder="Type the Civilians' Secret Word..."
                 maxLength={40}
                 autoFocus={mode === 'local' || isActualCaughtOnline}
-                className="h-12 w-full rounded-xl border border-amber-400/30 bg-[#020228]/80 px-4 text-base text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                className="h-12 w-full rounded-xl border border-purple-400/35 bg-[#0F051E]/85 px-4 text-base text-white placeholder:text-slate-500 focus:border-fuchsia-400 focus:outline-none"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -166,7 +166,7 @@ export function EliminationModal({
                 <button
                   type="submit"
                   disabled={submitted || !guess.trim()}
-                  className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-3 text-sm font-bold text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-rose-500 px-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Send className="h-4 w-4" />
                   Lock Guess
