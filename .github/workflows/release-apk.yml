@@ -163,3 +163,30 @@ jobs:
             ```bash
             sha256sum -c ${{ steps.package.outputs.file_name }}.sha256
             ```
+
+      - name: Sync download version, filename, size, and SHA-256 to main
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          FILE_SIZE: ${{ steps.package.outputs.file_size }}
+          SHA256_HASH: ${{ steps.package.outputs.sha256 }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+
+          node -e "
+            const fs = require('fs');
+            const p = 'src/data/apkRelease.ts';
+            let src = fs.readFileSync(p, 'utf8');
+            src = src.replace(/export const APK_VERSION = '[^']*';/, \"export const APK_VERSION = '\" + process.env.TAG_NAME + \"';\");
+            src = src.replace(/export const APK_FILE_SIZE = '[^']*';/, \"export const APK_FILE_SIZE = '\" + process.env.FILE_SIZE + \"';\");
+            src = src.replace(/export const APK_SHA256 = '[^']*';/, \"export const APK_SHA256 = '\" + process.env.SHA256_HASH + \"';\");
+            fs.writeFileSync(p, src);
+          "
+
+          if ! git diff --quiet src/data/apkRelease.ts; then
+            git add src/data/apkRelease.ts
+            git commit -m "chore(release): sync website download link to ${TAG_NAME} [skip ci]"
+            git push origin main
+          fi

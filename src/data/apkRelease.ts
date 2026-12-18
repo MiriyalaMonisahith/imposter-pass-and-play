@@ -1,23 +1,30 @@
 export interface ApkReleaseMetadata {
   owner: string;
   repo: string;
-  version: string; // Semantic version tag, e.g. "v1.0.0"
+  version: string; // Semantic version tag, e.g. "v1.0.4"
   fileName: string;
-  fileSize: string; // Exact size printed by release workflow, e.g. "4.8 MB"
+  fileSize: string; // Exact size printed by release workflow, e.g. "6.00 MB"
   minAndroid: string;
   sha256: string; // 64-char lowercase hex printed by `.github/workflows/release-apk.yml`
 }
 
-// Update these values with the exact release tag, file size, and SHA-256 printed by
-// `.github/workflows/release-apk.yml` after pushing a `v*` tag.
+// Automatically updated on `main` by `.github/workflows/release-apk.yml` on every `v*` tag release.
+export const APK_VERSION = 'v1.0.4';
+export const APK_FILE_SIZE = '6.00 MB';
+export const APK_SHA256 = '281b822951811ddc4c46b074455876bd5ab6e7cbc70b96a470dabbf717fadb69';
+
+export function buildApkFileName(version: string): string {
+  return `imposter-offline-${version}-release.apk`;
+}
+
 export const APK_RELEASE: ApkReleaseMetadata = {
   owner: 'MiriyalaMonisahith',
   repo: 'imposter-pass-and-play',
-  version: 'v1.0.4',
-  fileName: 'imposter-offline-v1.0.4-release.apk',
-  fileSize: '6.00 MB',
+  version: APK_VERSION,
+  fileName: buildApkFileName(APK_VERSION),
+  fileSize: APK_FILE_SIZE,
   minAndroid: 'Android 12+ (API 31)',
-  sha256: '281b822951811ddc4c46b074455876bd5ab6e7cbc70b96a470dabbf717fadb69',
+  sha256: APK_SHA256,
 };
 
 const GITHUB_RELEASE_ASSET_PATTERN =
@@ -36,7 +43,8 @@ export function isOwnerConfigured(owner: string): boolean {
 export function getValidatedApkDownloadUrl(meta: ApkReleaseMetadata = APK_RELEASE): string | null {
   if (!isOwnerConfigured(meta.owner)) return null;
 
-  const candidate = `https://github.com/${meta.owner}/${meta.repo}/releases/download/${meta.version}/${meta.fileName}`;
+  const fileName = buildApkFileName(meta.version);
+  const candidate = `https://github.com/${meta.owner}/${meta.repo}/releases/download/${meta.version}/${fileName}`;
   if (!GITHUB_RELEASE_ASSET_PATTERN.test(candidate)) {
     return null;
   }
